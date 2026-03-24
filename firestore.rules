@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- FUNCIONES DE AYUDA ---
+    function isAuth() { return request.auth != null; }
+    function isAdmin() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    /* ==================================================
+       🔔 NOTIFICACIONES
+       ================================================== */
+    match /fcm_tokens/{token} {
+       // IMPORTANTE: 'write: if true' permite que:
+       // 1. Invitados guarden su token al abrir la app.
+       // 2. Usuarios actualicen su ID al hacer login.
+       allow write: if true; 
+       
+       // Solo el admin puede ver la lista completa en tu panel web
+       allow read: if isAdmin();
+    }
+
+    /* =========================
+       🔓 LECTURAS PÚBLICAS
+       ========================= */
+    match /config/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /delivery_config/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /productos/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /productos/{productId}/bom/{rowId} { allow read: if true; allow write: if isAdmin(); }
+    match /materiales/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /noticias/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /descuentos/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /cupones/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Regla recursiva para buscar códigos postales en cualquier parte
+    match /{path=**}/codigos/{docId} {
+      allow read: if true;
+    }
+
+    // Regla recursiva para buscar BOM (Bill of Materials) en cualquier parte
+    match /{path=**}/bom/{docId} {
+      allow read: if true;
+    }
+
+    match /envios/{municipio} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    /* =========================
+       👁️ VISITANTES / ANALÍTICA
+       ========================= */
+    match /visitantes/{docId} { allow create: if true; allow read: if isAdmin(); }
+    match /visitantesProductos/{docId} { allow create: if true; allow read: if isAdmin(); }
+
+    /* =========================
+       👤 USUARIOS Y SUB-COLECCIONES
+       ========================= */
+    match /users/{userId}/{document=**} { 
+      allow read, write: if isAuth() && request.auth.uid == userId; 
+    }
+
+    /* =========================
+       📦 PEDIDOS (FUSIONADO)
+       ========================= */
+    match /pedidos/{pedidoId} {
+      // 1. Lectura: Permitida para validaciones en el cliente durante el pago
+      allow read: if true;
+      
+      // 2. Crear: Permitir crear el pedido inicial a todos (status: 'capturando')
+      allow create: if true;
+      
+      // 3. Actualizar: 
+      //    a) Permitir pasar de 'capturando' a 'creado' (Pago exitoso)
+      //    b) Permitir actualizar datos mientras está en 'capturando' (Cambios en carrito)
+      allow update: if (request.resource.data.status == 'creado' && resource.data.status == 'capturando')
+                    || (request.resource.data.status == 'capturando' && resource.data.status == 'capturando');
+    }
+
+    /* =========================
+       🔒 ADMIN TOTAL (COMODÍN)
+       ========================= */
+    match /{document=**} { allow read, write: if isAdmin(); }
+  }
+}

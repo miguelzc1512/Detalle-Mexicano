@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z39T4G5D5C"></script>
+  <script> window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-Z39T4G5D5C'); </script>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
+  <title>Detalle Mexicano</title>
+
+
+
+  <!-- Google Tag Manager -->
+  <script>
+    (function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-PSFB9KHL');
+  </script>
+  <!-- End Google Tag Manager -->
+
+  <!-- ================= Material Symbols (Google Icons) ================= -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet" />
+  <!-- =================================================================== -->
+
+  <!-- ───────── Guard para Capacitor (bloquea scripts web problemáticos) ───────── -->
+  <script>
+    (function () {
+      var isNative =
+        typeof location !== "undefined" &&
+        String(location.origin).startsWith("capacitor://");
+      if (!isNative) return;
+
+      var BLOCK = [
+        ///paypal\.com\/sdk\/js/i,//
+        /apis\.google\.com/i,
+        ///maps\.googleapis\.com/i,//
+        /accounts\.google\.com/i,
+      ];
+
+      var origCreate = document.createElement.bind(document);
+      document.createElement = function (tag) {
+        var el = origCreate(tag);
+        if (String(tag).toLowerCase() === "script") {
+          var setAttr = el.setAttribute.bind(el);
+          el.setAttribute = function (name, value) {
+            if (name === "src" && value && BLOCK.some((rx) => rx.test(String(value)))) {
+              console.warn("[BLOCKED script]", value);
+              return;
+            }
+            return setAttr(name, value);
+          };
+          Object.defineProperty(el, "src", {
+            set: function (v) {
+              if (v && BLOCK.some((rx) => rx.test(String(v)))) {
+                console.warn("[BLOCKED script]", v);
+                return;
+              }
+              setAttr("src", v);
+            },
+            get: function () {
+              return el.getAttribute("src");
+            },
+          });
+        }
+        return el;
+      };
+    })();
+  </script>
+  <!-- ──────────────────────────────────────────────────────────────────────────── -->
+
+  <!-- ───────── Carga condicional de model-viewer (NUNCA en iOS) ───────── -->
+  <script>
+    (function () {
+      function isIOS() {
+        if (typeof navigator === "undefined" || typeof window === "undefined") return false;
+        var ua = navigator.userAgent || "";
+        var iOSClassic = /iPad|iPhone|iPod/.test(ua);
+        var iPadOS13Plus = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        var cap = window.Capacitor;
+        var isCapacitorIOS =
+          !!cap && (typeof cap.getPlatform === "function"
+            ? cap.getPlatform() === "ios"
+            : (cap.platform === "ios" || cap.platform === "ios-native"));
+        var hasWKWebView = !!(window.webkit && window.webkit.messageHandlers);
+        return iOSClassic || iPadOS13Plus || isCapacitorIOS || hasWKWebView;
+      }
+
+      if (isIOS()) {
+        var st = document.createElement("style");
+        st.id = "kill-model-viewer-ios";
+        st.textContent = "model-viewer{display:none !important;visibility:hidden !important}";
+        document.head.appendChild(st);
+      } else {
+        var s = document.createElement("script");
+        s.type = "module";
+        s.src = "https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js";
+        s.onload = function () { window.__mvLoaded = true; };
+        s.onerror = function () { console.warn("[model-viewer] no se pudo cargar"); };
+        document.head.appendChild(s);
+      }
+    })();
+  </script>
+  <!-- ───────────────────────────────────────────────────────────────────── -->
+</head>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PSFB9KHL" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe>
+  </noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

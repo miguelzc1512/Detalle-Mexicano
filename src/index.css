@@ -1,0 +1,149 @@
+@import "./styles/safe-area.css";
+
+/* index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Contenedor PayPal (solo reglas del selector) --- */
+.paypal-container {
+  position: relative;
+  z-index: 0 !important;
+}
+
+/* --- Animaciones globales --- */
+
+/* Overlay: fade-in rápido */
+@keyframes dmOverlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@layer utilities {
+  .main-reset-top > *:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+}
+
+/* Logo: pulso continuo */
+@keyframes dmLogoPulse {
+  0%   { transform: scale(0.96); opacity: 0.85; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08)); }
+  50%  { transform: scale(1.06); opacity: 1;    filter: drop-shadow(0 6px 18px rgba(0,0,0,0.15)); }
+  100% { transform: scale(0.96); opacity: 0.85; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08)); }
+}
+
+/* Toast: pulso del borde (latido) */
+@keyframes dm-border-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16,185,129,.32); }
+  70%  { box-shadow: 0 0 0 12px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+
+/* Toast: fade-in suave desde abajo (sin rebote) */
+@keyframes dm-fade-in-soft {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes dmPulseGradient {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.9;
+    box-shadow: 0 0 0 0 rgba(154, 203, 238, 0.9);
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+    box-shadow: 0 0 0 18px rgba(154, 203, 238, 0);
+  }
+  100% {
+    transform: scale(0.96);
+    opacity: 0.9;
+    box-shadow: 0 0 0 0 rgba(154, 203, 238, 0);
+  }
+}
+
+.dm-pulse-gradient {
+  animation: dmPulseGradient 2.8s ease-in-out infinite;
+}
+
+/* --- Helpers (clases utilitarias opcionales) --- */
+.dm-loader-overlay {
+  animation: dmOverlayFadeIn 240ms ease-out both;
+}
+
+.dm-logo-pulse {
+  animation: dmLogoPulse 1.4s ease-in-out infinite;
+  will-change: transform, opacity, filter;
+}
+
+.fade-in-soft {
+  animation: dm-fade-in-soft .6s ease-out both;
+}
+
+/* =========================================================
+   LOADING: ISOTIPO + TEXTO (revelado lateral)
+   ========================================================= */
+
+/* Overlay del loader */
+.loading-overlay{
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: #fff; z-index: 9999;
+  animation: dmOverlayFadeIn 240ms ease-out both;
+}
+
+/* Isotipo (centrado arriba y más grande) */
+.loading-logo{
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 16px;          /* separa del texto y centra */
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fade-in .6s ease .1s forwards;
+}
+
+/* Texto (logo-letras): revelado sin deformar */
+.loading-brand{
+  width: min(420px, 80vw);
+  height: auto;
+  display: block;
+  margin-top: 0;                /* ya hay separación por el logo */
+  clip-path: inset(0 100% 0 0);
+  animation: reveal 1.2s ease .35s forwards;
+}
+
+/* Keyframes para el loader */
+@keyframes fade-in { to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal  { to { clip-path: inset(0 0 0 0); } }
+
+/* =========================================================
+   FIX: márgenes simétricos + bloquear scroll lateral
+   ========================================================= */
+html, body, #root { 
+  width: 100%;
+  overflow-x: hidden;
+  background-color: #ffffff; /* Force white background to prevent gray overscroll */
+}
+@supports (overflow: clip) {
+  html, body, #root { overflow-x: clip; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.container-balanced {
+  padding-left: max(env(safe-area-inset-left), 16px);
+  padding-right: max(env(safe-area-inset-right), 16px);
+}
+@media (min-width: 768px) {
+  .container-balanced { padding-left: 1rem; padding-right: 1rem; }
+}
+
+
+
+
+/* Asegura que el contenedor del overlay tenga el z-index correcto */
+body > div[id^="uid_"] {
+    z-index: 99999 !important;
+}

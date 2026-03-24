@@ -1,0 +1,16 @@
+{
+  "appId": "com.detallemexicano.app",
+  "appName": "Detalle Mexicano",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
+{
+  "server": {
+    "allowNavigation": [
+      "*.paypal.com",
+      "*.paypalobjects.com",
+      "*.googleapis.com",
+      "*.gstatic.com"
+    ]
+  }
+}

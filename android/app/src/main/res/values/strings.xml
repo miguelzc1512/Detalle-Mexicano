@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Detalle Mexicano</string>
+    <string name="title_activity_main">Detalle Mexicano</string>
+    <string name="package_name">com.detallemexicano.app</string>
+    <string name="custom_url_scheme">com.detallemexicano.app</string>
+
+    <!-- Google Maps API Key -->
+    <string name="google_maps_key">AIzaSyCoukBrz7mwelCpOTkNp7i5zkt81DlT4bo</string>
+</resources>

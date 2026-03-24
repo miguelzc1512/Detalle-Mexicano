@@ -1,0 +1,22 @@
+[
+  {
+    "origin": [
+      "http://localhost:5173",
+      "https://corazon-maria.web.app",
+      "https://corazon-maria.firebaseapp.com",
+      "https://corazon-maria--staging-uezrjnsa.web.app",
+      "https://www.detallemexicano.com",
+      "https://detallemexicano.com",
+      "capacitor://localhost",
+      "ionic://localhost"
+    ],
+    "method": ["GET", "HEAD", "OPTIONS"],
+    "responseHeader": [
+      "Content-Type",
+      "Access-Control-Allow-Origin",
+      "Accept-Ranges",
+      "Content-Range"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]
