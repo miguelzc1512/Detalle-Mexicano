@@ -1,4 +1,4 @@
-# 🇲🇽 Detalle Mexicano (Corazón María)
+# 🇲🇽 Detalle Mexicano 
 
 ¡Bienvenido al repositorio de **Detalle Mexicano**! Este proyecto es una aplicación web y móvil (híbrida) diseñada para ofrecer una experiencia premium de compra de regalos y detalles artesanales mexicanos, incluyendo visualización en 3D/AR y una gestión logística avanzada.
 
@@ -111,5 +111,5 @@ cp .env.example .env
 3. **Imágenes:** El proyecto usa optimización de imágenes. Asegúrate de que las fotos nuevas en `public/` no sean excesivamente pesadas.
 
 ---
-*Hecho con ❤️ para elevar el Detalle Mexicano al siguiente nivel.*
+*Hecho con ❤️ por el equipo de Detalle Mexicano*
 
