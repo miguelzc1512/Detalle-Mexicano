@@ -49,8 +49,6 @@ interface Producto {
     bom?: BomRow[];
     discountActive?: boolean;
     promoPrice?: number;
-    aiModelName?: string; // Trigger word for AI banner generation
-    aiLoraUrl?: string;   // Optional custom LoRA URL
 }
 
 export default function ProductEditor() {
@@ -72,58 +70,21 @@ export default function ProductEditor() {
         imagenes360: [],
         detalles: {},
         bom: [],
-        aiModelName: "",
     });
 
     const [allMaterials, setAllMaterials] = useState<Material[]>([]);
-    const [newImages, setNewImages] = useState<File[]>([]);
+    interface ImgItem { id: string; file?: File; url: string; }
     const [newImages360, setNewImages360] = useState<File[]>([]);
-    const [previewImages, setPreviewImages] = useState<string[]>([]);
+    const [imagesList, setImagesList] = useState<ImgItem[]>([]);
+    
+    // Legacy mapping variable para transiciones (sólo lee URLs en formato array)
+    const previewImages = imagesList.map(img => img.url);
     const [preview360, setPreview360] = useState<string[]>([]);
     const [availableCategories, setAvailableCategories] = useState<string[]>([]);
 
     // Deletion states
     const [deletedImagesUrl, setDeletedImagesUrl] = useState<string[]>([]);
     const [deleted360Url, setDeleted360Url] = useState<string[]>([]);
-    const [uploadingLora, setUploadingLora] = useState(false);
-
-    // -- LORA UPLOAD HANDLER --
-    const handleLoraUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        // Validate extension
-        if (!file.name.endsWith('.safetensors')) {
-            alert("Por favor sube un archivo .safetensors válido.");
-            return;
-        }
-
-        try {
-            setUploadingLora(true);
-            const loraRef = storageRef(storage, `loras/${Date.now()}_${file.name}`);
-
-            // Upload
-            await uploadBytes(loraRef, file);
-
-            // Get URL
-            const url = await getDownloadURL(loraRef);
-
-            // Update State
-            setProducto(prev => ({
-                ...prev,
-                aiLoraUrl: url
-            }));
-
-            alert("LoRA subido correctamente.");
-        } catch (error) {
-            console.error("Error al subir LoRA:", error);
-            alert("Error al subir el archivo. Revisa la consola.");
-        } finally {
-            setUploadingLora(false);
-            // Reset input
-            e.target.value = '';
-        }
-    };
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -157,7 +118,9 @@ export default function ProductEditor() {
                     const data = snapshot.data() as Producto;
                     setProducto(data);
 
-                    if (data.imagenes) setPreviewImages(data.imagenes);
+                    if (data.imagenes) {
+                        setImagesList(data.imagenes.map(url => ({ id: url, url })));
+                    }
                     if (data.imagenes360) setPreview360(data.imagenes360);
 
                     const bomRef = collection(db, `productos/${id}/bom`);
@@ -197,10 +160,19 @@ export default function ProductEditor() {
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
             const filesArray = Array.from(e.target.files);
-            setNewImages(prev => [...prev, ...filesArray]);
-            const previews = filesArray.map(file => URL.createObjectURL(file));
-            setPreviewImages(prev => [...prev, ...previews]);
+            const items = filesArray.map(f => ({ id: Math.random().toString(), file: f, url: URL.createObjectURL(f) }));
+            setImagesList(prev => [...prev, ...items]);
         }
+    };
+
+    const makeMainImage = (index: number) => {
+        if (index === 0) return;
+        setImagesList(prev => {
+            const arr = [...prev];
+            const [selected] = arr.splice(index, 1);
+            arr.unshift(selected);
+            return arr;
+        });
     };
 
     const handle360Upload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -213,11 +185,11 @@ export default function ProductEditor() {
     };
 
     const removeImage = (index: number) => {
-        const imgToRemove = previewImages[index];
-        if (imgToRemove && imgToRemove.startsWith('http')) {
-            setDeletedImagesUrl(prev => [...prev, imgToRemove]);
+        const imgToRemove = imagesList[index];
+        if (imgToRemove && !imgToRemove.file && imgToRemove.url.startsWith('http')) {
+            setDeletedImagesUrl(prev => [...prev, imgToRemove.url]);
         }
-        setPreviewImages((prev) => prev.filter((_, i) => i !== index));
+        setImagesList((prev) => prev.filter((_, i) => i !== index));
     };
 
     const removeImage360 = (index: number) => {
@@ -281,22 +253,22 @@ export default function ProductEditor() {
         }
         setSaving(true);
         try {
-            let finalImages = [...(producto.imagenes || [])];
             let finalImages360 = [...(producto.imagenes360 || [])];
-
-            finalImages = finalImages.filter(img => !deletedImagesUrl.includes(img));
             finalImages360 = finalImages360.filter(img => !deleted360Url.includes(img));
 
-            if (newImages.length > 0) {
-                const uploaded = await Promise.all(
-                    newImages.map(async (file) => {
-                        const ref = storageRef(storage, `productos/${Date.now()}_${file.name}`);
-                        await uploadBytes(ref, file);
-                        return getDownloadURL(ref);
-                    })
-                );
-                finalImages = [...finalImages, ...uploaded];
-            }
+            // Upload and keep ordered unified array
+            const uploadedUrlsList = await Promise.all(
+                imagesList.map(async (img) => {
+                    if (img.file) {
+                        const refToUpload = storageRef(storage, `productos/${Date.now()}_${img.file.name}`);
+                        await uploadBytes(refToUpload, img.file);
+                        return getDownloadURL(refToUpload);
+                    }
+                    return img.url;
+                })
+            );
+            
+            let finalImages = uploadedUrlsList.filter(img => !deletedImagesUrl.includes(img));
 
             if (newImages360.length > 0) {
                 const uploaded360 = await Promise.all(
@@ -307,11 +279,6 @@ export default function ProductEditor() {
                     })
                 );
                 finalImages360 = [...finalImages360, ...uploaded360];
-            }
-
-            if (finalImages360.length > 0) {
-                const portada = finalImages360[0];
-                finalImages = [portada, ...finalImages.filter(img => img !== portada)];
             }
 
             const allDeletions = [...deletedImagesUrl, ...deleted360Url];
@@ -328,9 +295,9 @@ export default function ProductEditor() {
                 ...producto,
                 precio: Number(producto.precio),
                 imagenes: finalImages,
+                imagen: finalImages.length > 0 ? finalImages[0] : "", // Ensure collections pick the chosen principal image
                 imagenes360: finalImages360,
                 bom: [], // We save BOM to subcollection, so remove it from main doc inside DB
-                aiLoraUrl: producto.aiLoraUrl || "",
             };
 
             let targetId = id;
@@ -471,11 +438,24 @@ export default function ProductEditor() {
                         placeholder="Región (Ej. Puebla, México)"
                     />
 
-                    {/* 3. GALERÍA SORTABLE (Simple append for now) */}
+                    {/* 3. GALERÍA SORTABLE */}
                     <div className="flex gap-6 mb-16 justify-center flex-wrap">
-                        {previewImages.map((img, idx) => (
-                            <div key={idx} className="w-32 h-32 rounded-2xl overflow-hidden relative group shadow-sm bg-gray-100">
-                                <img src={img} className="w-full h-full object-cover" />
+                        {imagesList.map((entry, idx) => (
+                            <div key={entry.id} className="w-32 h-32 rounded-2xl overflow-hidden relative group shadow-sm bg-gray-100">
+                                <img src={entry.url} className="w-full h-full object-cover" />
+                                {idx !== 0 && (
+                                    <button
+                                        onClick={() => makeMainImage(idx)}
+                                        className="absolute bottom-1 left-1 bg-white text-[#9acbee] rounded px-1.5 py-0.5 text-[10px] font-bold shadow opacity-0 group-hover:opacity-100 transition hover:bg-[#9acbee] hover:text-white"
+                                    >
+                                        Principal
+                                    </button>
+                                )}
+                                {idx === 0 && (
+                                    <div className="absolute top-1 left-1 bg-yellow-400 text-yellow-900 rounded text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 shadow">
+                                        Principal
+                                    </div>
+                                )}
                                 <button
                                     onClick={() => removeImage(idx)}
                                     className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
@@ -524,27 +504,6 @@ export default function ProductEditor() {
 
                         {/* Description */}
                         <div>
-                            <div className="grid grid-cols-2 gap-4 mb-8 p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                                <div className="col-span-2 mb-2">
-                                    <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-widest flex items-center gap-2">
-                                        🤖 Configuración de IA (Generación de Imágenes)
-                                    </h3>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">
-                                        Trigger Word (Palabra Clave)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        className="w-full px-3 py-2 rounded-lg border border-indigo-200 focus:border-indigo-500 outline-none text-sm"
-                                        placeholder="Ej: munecanana style"
-                                        value={producto.aiModelName || ''}
-                                        onChange={(e) => handleChange("aiModelName", e.target.value)}
-                                    />
-                                    <p className="text-[10px] text-indigo-400 mt-1">Palabra que activa tu estilo LoRA.</p>
-                                </div>
-                            </div>
-
                             <div className="mb-4">
                                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
                                     Instrucciones para la Descripción IA (Opcional)
@@ -754,43 +713,6 @@ export default function ProductEditor() {
                     </div>
                 </div>
 
-
-                {/* 6. AI CONFIGURATION SECTION (New) */}
-                <div className="w-full max-w-5xl px-8 mt-20 border-t-2 border-gray-100 pt-10 mb-20">
-                    <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3">
-                        ✨ Configuración IA
-                        <span className="text-sm font-normal text-gray-400 bg-gray-100 px-3 py-1 rounded-full">generación de banners</span>
-                    </h3>
-
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
-                        <div className="max-w-2xl">
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                Palabra Clave del Modelo (Trigger Word)
-                            </label>
-                            <input
-                                type="text"
-                                className="w-full px-4 py-3 rounded-xl border-2 border-blue-200 focus:border-blue-400 outline-none bg-white/80 backdrop-blur text-gray-800 placeholder:text-gray-400 mb-4"
-                                value={producto.aiModelName || ""}
-                                onChange={(e) => handleChange("aiModelName", e.target.value)}
-                                placeholder="Ej: JarronTalavera, CalaveraDecorativa"
-                            />
-
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                Modelo Entrenado (LoRA .safetensors)
-                            </label>
-                            <label className="cursor-pointer bg-white border-2 border-dashed border-blue-300 hover:border-blue-500 rounded-xl px-4 py-4 flex items-center gap-3 transition">
-                                <PhotoIcon className="w-6 h-6 text-blue-500" />
-                                <span className="text-sm font-medium text-gray-600">
-                                    {uploadingLora ? "Subiendo archivo..." : (producto.aiLoraUrl ? "✓ Archivo vinculado (Clic para reemplazar)" : "Subir archivo .safetensors")}
-                                </span>
-                                <input type="file" accept=".safetensors" className="hidden" onChange={handleLoraUpload} disabled={uploadingLora} />
-                            </label>
-                            <p className="text-xs text-gray-500 mt-4 leading-relaxed">
-                                💡 Esta palabra activa el modelo LoRA entrenado para este producto. Debe coincidir con el nombre del archivo .safetensors (sin la extensión). Si no has entrenado un modelo, déjalo vacío.
-                            </p>
-                        </div>
-                    </div>
-                </div>
 
 
                 {/* FLOATING BAR (Price Edit) */}

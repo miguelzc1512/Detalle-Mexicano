@@ -208,9 +208,9 @@ export default function HomePage() {
       (async () => {
         const mapDocToFeatured = async (d: any) => {
           const data = d.data() as Producto;
-          const raw = (Array.isArray(data.imagenes360) && data.imagenes360.length > 0)
-            ? data.imagenes360[0]
-            : (data.imagen || (Array.isArray(data.imagenes) ? data.imagenes[0] : "") || "");
+          const raw = data.imagen || 
+            (Array.isArray(data.imagenes) && data.imagenes.length > 0 ? data.imagenes[0] : null) || 
+            (Array.isArray(data.imagenes360) && data.imagenes360.length > 0 ? data.imagenes360[0] : null) || "";
           let imageUrl = "";
           try { imageUrl = await toOptimizedURL(raw, widths.card); } catch { imageUrl = ""; }
           return { id: d.id, ...data, imageUrl };

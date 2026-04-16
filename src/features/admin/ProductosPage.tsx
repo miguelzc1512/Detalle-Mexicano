@@ -152,15 +152,15 @@ export default function ProductosPage() {
               <div key={p.id} className="grid grid-cols-[auto_1fr_auto_auto] gap-6 px-6 py-4 items-center hover:bg-slate-50 transition group">
 
                 {/* Image */}
-                <div className="w-16 h-16 bg-slate-100 rounded-lg overflow-hidden shrink-0 border border-slate-200">
-                  {p.imagenes360 && p.imagenes360.length > 0 ? (
-                    <img src={p.imagenes360[0]} alt={p.nombre} className="w-full h-full object-cover" />
-                  ) : p.imagenes?.[0] ? (
+                <div className="w-16 h-20 bg-slate-100 rounded-lg overflow-hidden shrink-0 border border-slate-200">
+                  {p.imagen ? (
+                    <img src={p.imagen} alt={p.nombre} className="w-full h-full object-cover" />
+                  ) : p.imagenes && p.imagenes.length > 0 ? (
                     <img src={p.imagenes[0]} alt={p.nombre} className="w-full h-full object-cover" />
+                  ) : p.imagenes360 && p.imagenes360.length > 0 ? (
+                    <img src={p.imagenes360[0]} alt={p.nombre} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-300">
-                      <PhotoIcon className="w-6 h-6" />
-                    </div>
+                    <span className="text-[10px] text-gray-400">Sin foto</span>
                   )}
                 </div>
 

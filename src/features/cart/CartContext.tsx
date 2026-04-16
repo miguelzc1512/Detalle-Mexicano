@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useReducer, ReactNode, useEffect } from "react";
+import React, { createContext, useContext, useReducer, ReactNode, useEffect, useState, useRef } from "react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/firebase/firebase";
 
 // Tipos del carrito
 export interface CartItem {
@@ -7,6 +9,9 @@ export interface CartItem {
   precio: number;
   cantidad: number;
   imagen?: string;
+  promoPrice?: number;
+  isReward?: boolean;
+  rewardRuleId?: string;
 }
 
 type CartState = {
@@ -19,12 +24,28 @@ type CartAction =
   | { type: "CLEAR_CART" }
   | { type: "INCREMENT_ITEM"; payload: { id: string } }
   | { type: "DECREMENT_ITEM"; payload: { id: string } }
-  | { type: "UPDATE_ITEM_QUANTITY"; payload: { id: string; quantity: number } };
+  | { type: "UPDATE_ITEM_QUANTITY"; payload: { id: string; quantity: number } }
+  | { type: "SYNC_REWARDS"; payload: { rewardsToAdd: CartItem[]; rewardIdsToRemove: string[] } };
 
 const initialState: CartState = { items: [] };
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
+    case "SYNC_REWARDS": {
+      // Remover los que ya no aplican y de una vez filtrar
+      let newItems = state.items.filter(item => !action.payload.rewardIdsToRemove.includes(item.id));
+      
+      // Asegurarnos que los premios sigan marcados como premios siempre
+      for (const reqReward of action.payload.rewardsToAdd) {
+        const existIdx = newItems.findIndex((i) => i.id === reqReward.id);
+        if (existIdx >= 0) {
+           newItems[existIdx] = { ...newItems[existIdx], isReward: true, promoPrice: reqReward.promoPrice, rewardRuleId: reqReward.rewardRuleId };
+        } else {
+           newItems.push(reqReward);
+        }
+      }
+      return { ...state, items: newItems };
+    }
     case "ADD_ITEM": {
       const exist = state.items.find((item) => item.id === action.payload.id);
       if (exist) {
@@ -120,14 +141,75 @@ function emitCartCount(items: CartItem[]) {
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(cartReducer, undefined as any, getInitialState);
+  const [condicionantes, setCondicionantes] = useState<any[]>([]);
 
-  // Persistir y emitir contador cuando cambie el carrito
+  // 1. Cargar condicionantes activas desde Firebase
+  useEffect(() => {
+    const q = query(collection(db, "condicionantes"), where("activa", "==", true));
+    const unsub = onSnapshot(q, (snapshot) => {
+      const rules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setCondicionantes(rules);
+    });
+    return () => unsub();
+  }, []);
+
+  // 2. Persistir carrito, emitir contador y evaluar recompensas
   useEffect(() => {
     try {
       localStorage.setItem("cart", JSON.stringify(state.items));
     } catch { }
     emitCartCount(state.items);
-  }, [state.items]);
+
+    // Evaluar reglas de recompensas (Condicionantes)
+    if (condicionantes.length > 0) {
+      const rewardsToAdd: CartItem[] = [];
+      const validRewardIds = new Set<string>();
+
+      condicionantes.forEach(rule => {
+        // ¿El carrito tiene TODOS los productos requeridos por esta regla?
+        const reqIds: string[] = rule.productosRequeridos?.map((r: any) => r.id) || [];
+        if (reqIds.length === 0 || !rule.productoRegalo) return;
+
+        let timesMet = 0;
+        if (reqIds.every((reqId: string) => state.items.some((item) => item.id === reqId && !item.isReward))) {
+            const counts = reqIds.map(reqId => {
+               const item = state.items.find(i => i.id === reqId && !i.isReward);
+               return item ? item.cantidad : 0;
+            });
+            timesMet = rule.acumulable ? Math.min(...counts) : 1;
+        }
+
+        if (timesMet > 0) {
+          validRewardIds.add(rule.productoRegalo.id);
+          // Verificar si ya lo tenemos y si la cantidad o el precio difiere
+          const existing = state.items.find(i => i.id === rule.productoRegalo.id && i.isReward);
+          if (!existing || existing.cantidad !== timesMet || existing.promoPrice !== (rule.precioEspecial || 0)) {
+             rewardsToAdd.push({
+               id: rule.productoRegalo.id,
+               nombre: rule.productoRegalo.nombre,
+               precio: rule.productoRegalo.precioOriginal || 0,
+               promoPrice: rule.precioEspecial || 0,
+               cantidad: timesMet,
+               imagen: rule.productoRegalo.imagen,
+               isReward: true,
+               rewardRuleId: rule.id
+             });
+          }
+        }
+      });
+
+      // ¿Hay premios actuales que deben ser removidos porque ya no se cumple la condición?
+      const currentRewards = state.items.filter(i => i.isReward);
+      const rewardIdsToRemove = currentRewards
+        .filter(r => !validRewardIds.has(r.id))
+        .map(r => r.id);
+
+      if (rewardsToAdd.length > 0 || rewardIdsToRemove.length > 0) {
+        dispatch({ type: "SYNC_REWARDS", payload: { rewardsToAdd, rewardIdsToRemove } });
+      }
+    }
+
+  }, [state.items, condicionantes]);
 
   const addItem = (item: CartItem) => {
     // Meta Pixel: AddToCart

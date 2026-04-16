@@ -26,6 +26,8 @@ PODS:
     - Capacitor
   - CapacitorPushNotifications (7.0.4):
     - Capacitor
+  - CapacitorShare (7.0.4):
+    - Capacitor
   - FirebaseAppCheckInterop (11.15.0)
   - FirebaseAuth (11.7.0):
     - FirebaseAppCheckInterop (~> 11.0)
@@ -131,6 +133,7 @@ DEPENDENCIES:
   - "CapacitorGoogleMaps (from `../../node_modules/@capacitor/google-maps`)"
   - CapacitorNativeSettings (from `../../node_modules/capacitor-native-settings`)
   - "CapacitorPushNotifications (from `../../node_modules/@capacitor/push-notifications`)"
+  - "CapacitorShare (from `../../node_modules/@capacitor/share`)"
 
 SPEC REPOS:
   trunk:
@@ -176,6 +179,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/capacitor-native-settings"
   CapacitorPushNotifications:
     :path: "../../node_modules/@capacitor/push-notifications"
+  CapacitorShare:
+    :path: "../../node_modules/@capacitor/share"
 
 SPEC CHECKSUMS:
   Capacitor: 9d9e481b79ffaeacaf7a85d6a11adec32bd33b59
@@ -187,6 +192,7 @@ SPEC CHECKSUMS:
   CapacitorGoogleMaps: f899816fb5838e875445ec79094c08fadd20f0c0
   CapacitorNativeSettings: 61b7c3d4081dec0b348cc383af83f3e1faa89106
   CapacitorPushNotifications: 7604512af53bbfdf1dd8fb2256b9ef1e8a69cdc2
+  CapacitorShare: 25f7fc5dd0e4edbde5d6801c6de5d14a8b450a41
   FirebaseAppCheckInterop: 06fe5a3799278ae4667e6c432edd86b1030fa3df
   FirebaseAuth: 77e25aa24f3e1c626c5babd3338551fc1669ee0e
   FirebaseAuthInterop: 7087d7a4ee4bc4de019b2d0c240974ed5d89e2fd
@@ -210,6 +216,6 @@ SPEC CHECKSUMS:
   StripePaymentsUI: d0549558424d3884b3fb7b8f3905ea685e750600
   StripeUICore: dbd893086aa4fe697517624af2f1f0cea3218ac8
 
-PODFILE CHECKSUM: f9410f6e48eff2ff9e2236d6d1f49e82117892ad
+PODFILE CHECKSUM: 5876b7b8c11b7c4604600adf796bf6d359afa1ee
 
 COCOAPODS: 1.16.2

@@ -27,8 +27,8 @@ export default function UpsellCarousel({ items, onAdd }: Props) {
   // Función para obtener la URL válida
   const getImageUrl = (item: UpsellItem) => {
     if (item.imagen) return item.imagen;
-    if (item.imagenes360 && item.imagenes360.length > 0) return item.imagenes360[0];
     if (item.imagenes && item.imagenes.length > 0) return item.imagenes[0];
+    if (item.imagenes360 && item.imagenes360.length > 0) return item.imagenes360[0];
     return null;
   };
 

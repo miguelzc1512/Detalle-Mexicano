@@ -101,9 +101,7 @@ export default function DescuentosPage() {
                     nombre: data.nombre ?? "Producto",
                     precio: Number(data.precio ?? 0),
                     activo: data.activo ?? true,
-                    imagen: (Array.isArray(data.imagenes360) && data.imagenes360.length > 0)
-                        ? data.imagenes360[0]
-                        : (data.imagen ?? (Array.isArray(data.imagenes) ? data.imagenes[0] : undefined)),
+                    imagen: data.imagen || (Array.isArray(data.imagenes) && data.imagenes.length > 0 ? data.imagenes[0] : null) || (Array.isArray(data.imagenes360) && data.imagenes360.length > 0 ? data.imagenes360[0] : null),
                     discountActive: data.discountActive ?? false,
                     promoPrice: data.promoPrice,
                     discountPercent: data.discountPercent ?? 0,

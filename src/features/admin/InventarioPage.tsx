@@ -110,9 +110,9 @@ export default function InventarioPage() {
           psnap.docs.map(async (d) => {
             const x = d.data();
             // Imagen del producto (si tiene)
-            const rawImg = (Array.isArray(x.imagenes360) && x.imagenes360.length > 0)
-              ? x.imagenes360[0]
-              : (x.imagen || (Array.isArray(x.imagenes) ? x.imagenes[0] : null));
+            const rawImg = x.imagen || 
+              (Array.isArray(x.imagenes) && x.imagenes.length > 0 ? x.imagenes[0] : null) || 
+              (Array.isArray(x.imagenes360) && x.imagenes360.length > 0 ? x.imagenes360[0] : null);
             let url: string | null = null;
             if (typeof rawImg === "string" && rawImg.length) {
               url = rawImg.startsWith("https://") ? rawImg : await getDownloadURL(ref(storage, rawImg)).catch(() => null);

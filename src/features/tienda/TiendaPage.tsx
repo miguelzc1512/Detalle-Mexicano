@@ -239,9 +239,9 @@ const TiendaPage: React.FC = () => {
           const list = await Promise.all(
             snap.docs.map(async (d) => {
               const data = d.data() as any;
-              const raw = (Array.isArray(data.imagenes360) && data.imagenes360.length > 0)
-                ? data.imagenes360[0]
-                : (data.imagen || (Array.isArray(data.imagenes) ? data.imagenes[0] : null));
+              const raw = data.imagen || 
+                (Array.isArray(data.imagenes) && data.imagenes.length > 0 ? data.imagenes[0] : null) || 
+                (Array.isArray(data.imagenes360) && data.imagenes360.length > 0 ? data.imagenes360[0] : null);
               if (!raw || typeof raw !== "string") return null;
 
               const url = await resolveImageUrl(raw);

@@ -11,10 +11,10 @@ import { getDownloadURL, ref as storageRef } from "firebase/storage";
 import confetti from "canvas-confetti";
 import { db, storage } from "@/firebase/firebase";
 import { useCart } from "@/features/cart/CartContext";
+import { ShareIcon } from "@heroicons/react/24/outline";
 import FadeImg from "@/components/FadeImg";
-
-
-
+import { Capacitor } from "@capacitor/core";
+import { Share } from "@capacitor/share";
 /* ================= Skeleton y Galería ================= */
 
 const LoadingSkeleton: React.FC = () => (
@@ -230,6 +230,7 @@ type Producto = {
   discountActive?: boolean;
   promoPrice?: number;
   imagenes360?: string[];
+  imagen?: string;
 };
 
 /* ================= Página ================= */
@@ -334,6 +335,42 @@ const ProductDetailPage: React.FC = () => {
     producto.promoPrice > 0 &&
     producto.promoPrice < producto.precio;
 
+  const handleShare = async () => {
+    if (!producto || !id) return;
+    
+    const baseUrl = "https://www.detallemexicano.com";
+    const shareUrl = `${baseUrl}/producto/${id}`;
+    const shareTitle = producto.nombre;
+
+    try {
+      // 1. Si es App Nativa (iOS / Android), usar Capacitor Share
+      if (Capacitor.isNativePlatform()) {
+        await Share.share({
+          title: shareTitle,
+          text: `Mira este producto en Detalle Mexicano: ${producto.nombre}`,
+          url: shareUrl,
+          dialogTitle: 'Compartir producto',
+        });
+      } 
+      // 2. Si es web/móvil (y no es app nativa) y soporta Web Share
+      else if (navigator.share) {
+        // MUY IMPORTANTE: Sólo enviamos title y url, NUNCA text en web porque navegadores
+        // y WhatsApp Web suelen concatenar text + url y rompen el link (ej: url + %20 + text)
+        await navigator.share({
+          title: shareTitle,
+          url: shareUrl,
+        });
+      } 
+      // 3. Fallback (PC escritorio antigua o navegadores sin navigator.share)
+      else {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("¡Enlace copiado al portapapeles!");
+      }
+    } catch (err) {
+      console.log("Acción de compartir cancelada o fallida", err);
+    }
+  };
+
   const handleAdd = () => {
     if (!producto) return;
 
@@ -342,7 +379,7 @@ const ProductDetailPage: React.FC = () => {
       nombre: producto.nombre,
       precio: producto.precio,
       cantidad: 1,
-      imagen: urls[0] || "",
+      imagen: producto.imagen || urls[0] || (producto.imagenes360 && producto.imagenes360[0]) || "",
       promoPrice: hasPromo ? producto.promoPrice : undefined,
     });
 
@@ -392,15 +429,28 @@ const ProductDetailPage: React.FC = () => {
     <>
       {/* ============== MÓVIL ============== */}
       <div className="md:hidden bg-white min-h-screen flex flex-col pb-32">
-        {/* 1. VISOR 360 (Principal) */}
-        {producto.imagenes360 && producto.imagenes360.length > 0 && (
-          <div className="w-full aspect-square relative bg-white flex items-center justify-center pt-24">
-            <div className="w-full h-full" onClick={(e) => e.stopPropagation()}>
-              <Product360Viewer images={producto.imagenes360} aspectRatio="1/1" />
-
+        {/* 1. VISOR 360 (Principal) o Imagen estática en Móvil */}
+        <div className="w-full relative bg-white flex items-center justify-center">
+          {producto.imagenes360 && producto.imagenes360.length > 0 ? (
+            <div className="w-full aspect-square pt-24">
+              <div className="w-full h-full" onClick={(e) => e.stopPropagation()}>
+                <Product360Viewer images={producto.imagenes360} aspectRatio="1/1" />
+              </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="w-full px-6 pt-12 pb-4">
+               {/* No 360 viewer, reserve space for share button */}
+            </div>
+          )}
+          
+          <button
+            onClick={handleShare}
+            className="absolute top-16 right-4 z-20 bg-white/80 backdrop-blur-sm p-2 rounded-full text-gray-700 hover:text-[#9acbee] shadow-sm hover:shadow-md transition-all active:scale-95"
+            aria-label="Compartir producto"
+          >
+            <ShareIcon className="w-6 h-6" />
+          </button>
+        </div>
 
         {/* 2. TÍTULO E INFO (Debajo del 360) */}
         <div className="px-6 mt-6 mb-8 flex flex-col gap-3">
@@ -521,12 +571,11 @@ const ProductDetailPage: React.FC = () => {
           style={{ paddingBottom: "1rem" }}
         >
           <div className="flex items-center justify-between gap-4">
-            {/* Precio / Info */}
-            <div className="flex flex-col text-white">
+            <div className="flex flex-col text-[#181113]">
               <span className="text-[10px] uppercase tracking-widest opacity-80 font-medium">Total</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-xl font-bold">
-                  {hasPromo ? producto.promoPrice?.toLocaleString() : producto.precio.toLocaleString()}
+                  ${hasPromo ? producto.promoPrice?.toLocaleString() : producto.precio.toLocaleString()}
                 </span>
                 <span className="text-xs opacity-80">MXN</span>
               </div>
@@ -563,7 +612,7 @@ const ProductDetailPage: React.FC = () => {
         <div className="w-full min-h-screen flex flex-col items-center pt-20 pb-40">
 
           {/* 1. VISOR PRINCIPAL (Full Width Hero) */}
-          <div className="w-full max-w-[1400px] aspect-[21/9] bg-gray-50 rounded-3xl overflow-hidden relative mb-12 shadow-sm">
+          <div className="w-full max-w-[1400px] aspect-[21/9] bg-gray-50 rounded-3xl overflow-hidden relative mb-12 shadow-sm group">
             {producto.imagenes360 && producto.imagenes360.length > 0 ? (
               <div className="w-full h-full cursor-grab active:cursor-grabbing">
                 <Product360Viewer images={producto.imagenes360} aspectRatio="21/9" />
@@ -578,6 +627,14 @@ const ProductDetailPage: React.FC = () => {
                 />
               </div>
             )}
+            
+            <button
+              onClick={handleShare}
+              className="absolute top-4 right-4 z-20 bg-white/80 backdrop-blur-sm p-3 rounded-full text-gray-700 hover:text-[#9acbee] shadow-sm hover:shadow-md transition-all active:scale-95"
+              aria-label="Compartir producto"
+            >
+              <ShareIcon className="w-6 h-6" />
+            </button>
           </div>
 
           {/* 2. INFO DEL PRODUCTO (Centrado y ancho completo) */}
@@ -645,14 +702,14 @@ const ProductDetailPage: React.FC = () => {
         >
           <div className="bg-[#9acbee]/90 backdrop-blur-xl rounded-2xl shadow-[0_8px_30px_rgba(31,41,55,0.15)] ring-1 ring-white/20 px-8 py-4 flex items-center gap-10 hover:scale-[1.01] transition-transform">
             <div className="flex flex-col">
-              <span className="text-[10px] text-white/80 uppercase tracking-widest font-semibold mb-0.5">Total</span>
+              <span className="text-[10px] text-[#181113]/80 uppercase tracking-widest font-semibold mb-0.5">Total</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-light text-white">
+                <span className="text-xl font-medium text-[#181113]">
                   ${hasPromo ? producto.promoPrice?.toLocaleString() : producto.precio.toLocaleString()}
                 </span>
-                <span className="text-xs text-white/80 font-light">MXN</span>
+                <span className="text-xs text-[#181113]/80 font-medium">MXN</span>
                 {hasPromo && (
-                  <span className="text-xs text-white/60 line-through font-light">
+                  <span className="text-xs text-[#181113]/60 line-through font-medium">
                     ${producto.precio.toLocaleString()}
                   </span>
                 )}

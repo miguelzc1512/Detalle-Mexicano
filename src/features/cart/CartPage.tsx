@@ -635,10 +635,12 @@ const CartPage: React.FC = () => {
                             {item.nombre}
                           </h3>
                           <div className="text-right">
-                            {item.promoPrice ? (
+                            {item.promoPrice !== undefined ? (
                               <>
                                 <div className="text-xs text-gray-400 line-through">${(item.precio * item.cantidad).toLocaleString()}</div>
-                                <div className="text-sm md:text-base font-bold text-[#9acbee]">${(item.promoPrice * item.cantidad).toLocaleString()}</div>
+                                <div className="text-sm md:text-base font-bold text-[#9acbee]">
+                                  {item.promoPrice === 0 ? "GRATIS" : `$${(item.promoPrice * item.cantidad).toLocaleString()}`}
+                                </div>
                               </>
                             ) : (
                               <div className="text-sm md:text-base font-bold text-[#181113]">${(item.precio * item.cantidad).toLocaleString()}</div>
@@ -653,33 +655,41 @@ const CartPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-3">
-                          <div className="relative">
-                            <select
-                              className="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200 text-[#181113] text-xs font-bold rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#9acbee] transition-colors cursor-pointer"
-                              value={item.cantidad}
-                              onChange={(e) => {
-                                setEditingQty(true);
-                                const n = Number(e.target.value);
-                                const current = Number(item.cantidad || 0);
-                                if (n > current) { for (let i = 0; i < n - current; i++) incrementItem(item.id); }
-                                else { for (let i = 0; i < current - n; i++) decrementItem(item.id); }
-                                requestAnimationFrame(() => setEditingQty(false));
-                              }}
-                            >
-                              {options.map((n) => <option key={n} value={n}>{n} u.</option>)}
-                            </select>
-                            <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                        {item.isReward ? (
+                          <div className="bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg text-xs font-bold w-full text-center">
+                            ¡Promoción Aplicada!
                           </div>
-                        </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-3">
+                              <div className="relative">
+                                <select
+                                  className="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200 text-[#181113] text-xs font-bold rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#9acbee] transition-colors cursor-pointer"
+                                  value={item.cantidad}
+                                  onChange={(e) => {
+                                    setEditingQty(true);
+                                    const n = Number(e.target.value);
+                                    const current = Number(item.cantidad || 0);
+                                    if (n > current) { for (let i = 0; i < n - current; i++) incrementItem(item.id); }
+                                    else { for (let i = 0; i < current - n; i++) decrementItem(item.id); }
+                                    requestAnimationFrame(() => setEditingQty(false));
+                                  }}
+                                >
+                                  {options.map((n) => <option key={n} value={n}>{n} u.</option>)}
+                                </select>
+                                <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                              </div>
+                            </div>
 
-                        <button
-                          onClick={() => removeItem(item.id)}
-                          className="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition-all"
-                          title="Eliminar"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                            <button
+                              onClick={() => removeItem(item.id)}
+                              className="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition-all"
+                              title="Eliminar"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -817,6 +827,35 @@ const CartPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* RESUMEN DE COMPRA EN EL CARRITO */}
+          {(() => {
+            const originalTotal = safeItems.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const subtotalDesc = safeItems.reduce((sum, item) => sum + ((item.promoPrice || item.precio) * item.cantidad), 0);
+            const totalDescuento = originalTotal - subtotalDesc;
+            
+            return (
+              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mt-8">
+                <h3 className="font-bold text-[#181113] mb-3">Resumen de tu carrito</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between text-gray-500">
+                    <span>Subtotal Original</span>
+                    <span className={totalDescuento > 0 ? "line-through text-gray-400" : ""}>${originalTotal.toLocaleString()}</span>
+                  </div>
+                  {totalDescuento > 0 && (
+                    <div className="flex justify-between text-emerald-500 font-bold">
+                      <span>Descuento en productos</span>
+                      <span>-${totalDescuento.toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center pt-3 border-t border-gray-100 mt-2">
+                    <span className="font-bold text-[#181113]">Subtotal a Pagar</span>
+                    <span className="font-bold text-xl text-[#9acbee]">${subtotalDesc.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* CHECKOUT BUTTON */}
           <div className="sticky bottom-4 z-30">

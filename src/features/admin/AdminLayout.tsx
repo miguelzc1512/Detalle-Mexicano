@@ -139,12 +139,20 @@ export default function AdminLayout() {
               </Link>
 
               {isAdmin && (
-                <Link
-                  to="/admin/descuentos"
-                  className="px-4 py-2 rounded-xl hover:bg-[#dbedf9]"
-                >
-                  Descuentos
-                </Link>
+                <>
+                  <Link
+                    to="/admin/descuentos"
+                    className="px-4 py-2 rounded-xl hover:bg-[#dbedf9]"
+                  >
+                    Descuentos
+                  </Link>
+                  <Link
+                    to="/admin/condicionantes"
+                    className="px-4 py-2 rounded-xl hover:bg-[#dbedf9]"
+                  >
+                    Condicionantes
+                  </Link>
+                </>
               )}
             </MenuGroup>
 

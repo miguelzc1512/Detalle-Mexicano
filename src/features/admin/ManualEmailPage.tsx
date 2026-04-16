@@ -66,9 +66,7 @@ export default function ManualEmailPage() {
             if (selectedProd) {
                 item.nombre = selectedProd.nombre;
                 item.precio = selectedProd.precio || 0;
-                item.imagen = (selectedProd.imagenes360 && selectedProd.imagenes360.length > 0)
-                    ? selectedProd.imagenes360[0]
-                    : (selectedProd.imagenes?.[0] || '');
+                item.imagen = selectedProd.imagen || (selectedProd.imagenes && selectedProd.imagenes.length > 0 ? selectedProd.imagenes[0] : null) || (selectedProd.imagenes360 && selectedProd.imagenes360.length > 0 ? selectedProd.imagenes360[0] : "");
                 item.id = selectedProd.id;
             } else {
                 // Caso "Otro" o custom

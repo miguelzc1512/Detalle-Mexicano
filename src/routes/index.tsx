@@ -23,6 +23,7 @@ import PostalCodesPage from "../features/admin/PostalCodesPage";
 import InventarioPage from "../features/admin/InventarioPage";
 import MensajesPage from "../features/admin/MensajesPage";
 import ProductEditor from "../features/admin/ProductEditor";
+import CondicionantesPage from "../features/admin/CondicionantesPage";
 import NoticiasPage from "@/features/admin/NoticiasPage";
 import NotificacionesPage from "@/features/admin/NotificacionesPage";
 import DeliveryDisabledDaysPage from "@/features/admin/DeliveryDisabledDaysPage";
@@ -116,6 +117,7 @@ export const router = createBrowserRouter([
       { path: "pedidos", element: <PedidosPage /> },
       { path: "usuarios", element: <UsersManagement /> },
       { path: "descuentos", element: <DescuentosPage /> },
+      { path: "condicionantes", element: <CondicionantesPage /> },
       { path: "inicio", element: <HomeEditorPage /> },
       { path: "codigos-postales", element: <PostalCodesPage /> },
       { path: "inventario", element: <InventarioPage /> },

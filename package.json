@@ -19,6 +19,7 @@
     "@capacitor/google-maps": "^7.1.1",
     "@capacitor/ios": "7.4.2",
     "@capacitor/push-notifications": "^7.0.4",
+    "@capacitor/share": "^7.0.4",
     "@egjs/view360": "^3.6.4",
     "@google/model-viewer": "^4.1.0",
     "@heroicons/react": "^2.2.0",

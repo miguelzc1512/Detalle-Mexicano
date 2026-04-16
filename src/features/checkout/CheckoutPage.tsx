@@ -36,6 +36,7 @@ type CartItem = {
   imagen?: string;
   imagenes?: string[];
   promoPrice?: number;
+  isReward?: boolean;
 };
 
 type Coupon = {
@@ -90,9 +91,9 @@ export default function CheckoutPage() {
   const [availableStock, setAvailableStock] = useState<Record<string, number>>({});
 
   const getSafeImage = (item: any) => {
-    if (item.imagenes360 && item.imagenes360.length > 0) return item.imagenes360[0];
     if (item.imagen) return item.imagen;
     if (item.imagenes && item.imagenes.length > 0) return item.imagenes[0];
+    if (item.imagenes360 && item.imagenes360.length > 0) return item.imagenes360[0];
     return null;
   };
 
@@ -153,6 +154,15 @@ export default function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
+  const hasDiscountedItems = useMemo(() => items.some(i => i.promoPrice != null && i.promoPrice < i.precio), [items]);
+
+  useEffect(() => {
+    if (hasDiscountedItems && appliedCoupon) {
+      setAppliedCoupon(null);
+      setCouponError("Se ha quitado el cupón porque no es acumulable con ofertas activas.");
+    }
+  }, [hasDiscountedItems, appliedCoupon]);
+
   // Cargamos cupones
   useEffect(() => {
     getDocs(collection(db, "cupones")).then(snap => setAllCoupons(snap.docs.map(d => d.data() as Coupon)));
@@ -186,6 +196,12 @@ export default function CheckoutPage() {
 
   // 🔥🔥🔥 AQUÍ ESTÁ LA CORRECCIÓN CLAVE 🔥🔥🔥
   const applyCoupon = async () => {
+    if (hasDiscountedItems) {
+      setCouponError("Los cupones no son acumulables con productos en oferta.");
+      setAppliedCoupon(null);
+      return;
+    }
+
     // 1. Buscamos en la lista local primero
     let found = allCoupons.find(c => c.code === couponCode.toUpperCase());
 
@@ -413,8 +429,32 @@ export default function CheckoutPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm line-clamp-1">{i.nombre}</p>
                       <div className="flex justify-between mt-1 items-center">
-                        <select value={i.cantidad} onChange={(e) => handleUpdateQty(i.id, Number(e.target.value))} className="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold"><option value={i.cantidad}>{i.cantidad} u</option>{Array.from({ length: Math.min(maxAvailable, 10) }, (_, idx) => idx + 1).filter(n => n !== i.cantidad).map(n => <option key={n} value={n}>{n} u</option>)}</select>
-                        <div className="flex items-center gap-2"><span className="text-sm font-bold text-[#9acbee]">${(lineTotals.perItem[i.id].discountUnit * i.cantidad).toLocaleString()}</span><button onClick={() => handleRemoveItem(i.id)} className="text-gray-300 hover:text-red-500"><Trash2 size={16} /></button></div>
+                        {i.isReward ? (
+                           <div className="text-[10px] uppercase tracking-wide bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded font-bold mt-1">¡Promo Automática!</div>
+                        ) : (
+                          <select value={i.cantidad} onChange={(e) => handleUpdateQty(i.id, Number(e.target.value))} className="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold"><option value={i.cantidad}>{i.cantidad} u</option>{Array.from({ length: Math.min(maxAvailable, 10) }, (_, idx) => idx + 1).filter(n => n !== i.cantidad).map(n => <option key={n} value={n}>{n} u</option>)}</select>
+                        )}
+                        <div className="flex items-center gap-2">
+                          {i.promoPrice !== undefined ? (
+                            <>
+                              <span className="text-xs font-medium text-gray-400 line-through">
+                                ${(i.precio * i.cantidad).toLocaleString()}
+                              </span>
+                              <span className="text-sm font-bold text-[#9acbee]">
+                                {i.promoPrice === 0 ? "GRATIS" : `$${(lineTotals.perItem[i.id].discountUnit * i.cantidad).toLocaleString()}`}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-sm font-bold text-[#9acbee]">
+                              ${(lineTotals.perItem[i.id].discountUnit * i.cantidad).toLocaleString()}
+                            </span>
+                          )}
+                          {!i.isReward && (
+                            <button onClick={() => handleRemoveItem(i.id)} className="text-gray-300 hover:text-red-500 ml-2">
+                              <Trash2 size={16} />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </li>
@@ -423,11 +463,22 @@ export default function CheckoutPage() {
             </ul>
             <div className="mb-6">
               <div className="flex gap-2">
-                <input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="CUPÓN" className="flex-1 px-4 py-2 border rounded-xl text-sm outline-none" disabled={!!appliedCoupon} />
-                {appliedCoupon ? <button onClick={() => { setAppliedCoupon(null); setCouponCode(""); }} className="px-4 bg-gray-200 rounded-xl text-xs font-bold">Quitar</button> : <button onClick={applyCoupon} className="px-4 bg-[#9acbee] text-white rounded-xl text-xs font-bold">Aplicar</button>}
+                <input 
+                  value={couponCode} 
+                  onChange={e => setCouponCode(e.target.value.toUpperCase())} 
+                  placeholder={hasDiscountedItems ? "No aplicable con ofertas" : "CUPÓN"} 
+                  className={`flex-1 px-4 py-2 border rounded-xl text-sm outline-none focus:border-[#9acbee] transition-colors ${hasDiscountedItems ? 'bg-gray-100 cursor-not-allowed text-gray-400' : ''}`}
+                  disabled={!!appliedCoupon || hasDiscountedItems} 
+                />
+                {appliedCoupon ? (
+                  <button onClick={() => { setAppliedCoupon(null); setCouponCode(""); }} className="px-4 bg-gray-200 hover:bg-gray-300 transition-colors rounded-xl text-xs font-bold">Quitar</button>
+                ) : (
+                  <button onClick={applyCoupon} disabled={hasDiscountedItems} className={`px-4 rounded-xl text-xs font-bold transition-all ${hasDiscountedItems ? 'bg-gray-300 text-gray-400 cursor-not-allowed' : 'bg-[#9acbee] hover:bg-[#579dd5] text-white'}`}>Aplicar</button>
+                )}
               </div>
-              {couponError && <p className="text-xs text-red-500 mt-1">{couponError}</p>}
-              {appliedCoupon && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 size={12} /> Cupón aplicado: {appliedCoupon.percent}% desc</p>}
+              {hasDiscountedItems && !couponError && <p className="text-xs text-amber-500 mt-2 font-medium flex items-center gap-1"><AlertCircle size={12} /> Cupones no acumulables con ofertas activas.</p>}
+              {couponError && <p className="text-xs text-red-500 mt-2 font-medium">{couponError}</p>}
+              {appliedCoupon && <p className="text-xs text-emerald-600 mt-2 font-bold flex items-center gap-1"><CheckCircle2 size={12} /> Cupón aplicado: {appliedCoupon.percent}% desc</p>}
             </div>
             <div className="space-y-2 pt-4 border-t border-dashed text-sm">
               <div className="flex justify-between"><span>Subtotal</span><span>${subtotal.toLocaleString()}</span></div>
