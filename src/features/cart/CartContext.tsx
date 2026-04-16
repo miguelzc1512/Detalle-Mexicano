@@ -143,12 +143,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(cartReducer, undefined as any, getInitialState);
   const [condicionantes, setCondicionantes] = useState<any[]>([]);
 
-  // 1. Cargar condicionantes activas desde Firebase
+  // 1. Cargar condicionantes activas en tiempo real
   useEffect(() => {
     const q = query(collection(db, "condicionantes"), where("activa", "==", true));
     const unsub = onSnapshot(q, (snapshot) => {
       const rules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setCondicionantes(rules);
+    }, (error) => {
+      console.error("Error suscribiendo a condicionantes:", error);
     });
     return () => unsub();
   }, []);
@@ -161,10 +163,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     emitCartCount(state.items);
 
     // Evaluar reglas de recompensas (Condicionantes)
-    if (condicionantes.length > 0) {
-      const rewardsToAdd: CartItem[] = [];
-      const validRewardIds = new Set<string>();
+    const rewardsToAdd: CartItem[] = [];
+    const validRewardIds = new Set<string>();
 
+    if (condicionantes.length > 0) {
       condicionantes.forEach(rule => {
         // ¿El carrito tiene TODOS los productos requeridos por esta regla?
         const reqIds: string[] = rule.productosRequeridos?.map((r: any) => r.id) || [];
@@ -197,16 +199,16 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           }
         }
       });
+    }
 
-      // ¿Hay premios actuales que deben ser removidos porque ya no se cumple la condición?
-      const currentRewards = state.items.filter(i => i.isReward);
-      const rewardIdsToRemove = currentRewards
-        .filter(r => !validRewardIds.has(r.id))
-        .map(r => r.id);
+    // ¿Hay premios actuales que deben ser removidos porque ya no se cumple la condición?
+    const currentRewards = state.items.filter(i => i.isReward);
+    const rewardIdsToRemove = currentRewards
+      .filter(r => !validRewardIds.has(r.id))
+      .map(r => r.id);
 
-      if (rewardsToAdd.length > 0 || rewardIdsToRemove.length > 0) {
-        dispatch({ type: "SYNC_REWARDS", payload: { rewardsToAdd, rewardIdsToRemove } });
-      }
+    if (rewardsToAdd.length > 0 || rewardIdsToRemove.length > 0) {
+      dispatch({ type: "SYNC_REWARDS", payload: { rewardsToAdd, rewardIdsToRemove } });
     }
 
   }, [state.items, condicionantes]);

@@ -444,8 +444,18 @@ const ProductDetailPage: React.FC = () => {
           )}
           
           <button
+            onClick={() => navigate(-1)}
+            className="absolute top-4 left-4 z-20 bg-white/80 backdrop-blur-sm p-2 rounded-full text-gray-700 hover:text-black shadow-sm hover:shadow-md transition-all active:scale-95"
+            aria-label="Volver"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          
+          <button
             onClick={handleShare}
-            className="absolute top-16 right-4 z-20 bg-white/80 backdrop-blur-sm p-2 rounded-full text-gray-700 hover:text-[#9acbee] shadow-sm hover:shadow-md transition-all active:scale-95"
+            className="absolute top-4 right-4 z-20 bg-white/80 backdrop-blur-sm p-2 rounded-full text-gray-700 hover:text-[#9acbee] shadow-sm hover:shadow-md transition-all active:scale-95"
             aria-label="Compartir producto"
           >
             <ShareIcon className="w-6 h-6" />

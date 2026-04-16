@@ -405,7 +405,7 @@ const CartPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [showDesktopModal, setShowDesktopModal] = useState(false);
   const [showMobileModal, setShowMobileModal] = useState(false);
-  const [timeSlot, setTimeSlot] = useState<"8-13" | "12-17" | "15-20">("8-13");
+  const [timeSlot, setTimeSlot] = useState<"8-13" | "12-17" | "15-18">("8-13");
 
   const now = new Date();
   const isAfterCutoff = now.getHours() >= 16;
@@ -803,16 +803,16 @@ const CartPage: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={() => setTimeSlot("15-20")}
-                  className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${timeSlot === "15-20"
+                  onClick={() => setTimeSlot("15-18")}
+                  className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${timeSlot === "15-18"
                       ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
                       : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
-                  <Moon size={20} className={`mb-1 ${timeSlot === "15-20" ? "opacity-100" : "opacity-60"}`} />
+                  <Moon size={20} className={`mb-1 ${timeSlot === "15-18" ? "opacity-100" : "opacity-60"}`} />
                   <span className="text-sm font-medium">Noche</span>
-                  <span className={`text-[10px] uppercase font-bold tracking-wide mt-0.5 ${timeSlot === "15-20" ? "opacity-90" : "text-gray-400"}`}>3pm - 8pm</span>
-                  {timeSlot === "15-20" && <div className="absolute top-2 right-2 w-2 h-2 bg-white rounded-full" />}
+                  <span className={`text-[10px] uppercase font-bold tracking-wide mt-0.5 ${timeSlot === "15-18" ? "opacity-90" : "text-gray-400"}`}>3pm - 6pm</span>
+                  {timeSlot === "15-18" && <div className="absolute top-2 right-2 w-2 h-2 bg-white rounded-full" />}
                 </button>
               </div>
             </div>

@@ -14,6 +14,7 @@ import { db } from "@/firebase/firebase";
 import { useNavigate } from "react-router-dom";
 import { toDownloadURL } from "@/lib/storage";
 import { sendAppReadyOnce } from "@/lib/appReady";
+import { Capacitor } from "@capacitor/core";
 import FadeImg from "@/components/FadeImg";
 // import Reveal from "@/components/Reveal"; // We'll implement our own scroll reveals
 
@@ -430,33 +431,37 @@ export default function HomePage() {
           </div>
 
           {/* App Download Buttons */}
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up-3" style={{ animationDelay: "0.8s" }}>
-            <a
-              href="https://apps.apple.com/app/id6751450229"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10 w-64 sm:w-auto"
-            >
-              <FaApple size={28} />
-              <div className="flex flex-col items-start whitespace-nowrap">
-                <span className="text-[10px] uppercase font-semibold leading-none text-gray-300">Descarga en</span>
-                <span className="text-sm font-bold leading-tight">App Store</span>
-              </div>
-            </a>
+          {!Capacitor.isNativePlatform?.() && (
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up-3" style={{ animationDelay: "0.8s" }}>
+              <a
+                href="https://apps.apple.com/app/id6751450229"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10 w-64 sm:w-auto"
+              >
+                <FaApple size={28} />
+                <div className="flex flex-col items-start whitespace-nowrap">
+                  <span className="text-[10px] uppercase font-semibold leading-none text-gray-300">Descarga en</span>
+                  <span className="text-sm font-bold leading-tight">App Store</span>
+                </div>
+              </a>
 
-            <a
-              href="https://play.google.com/store/apps/details?id=com.detallemexicano.app&pcampaignid=web_share"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10 w-64 sm:w-auto"
-            >
-              <FaGooglePlay size={24} className="ml-1" />
-              <div className="flex flex-col items-start whitespace-nowrap">
-                <span className="text-[10px] uppercase font-semibold leading-none text-gray-300">DISPONIBLE EN</span>
-                <span className="text-sm font-bold leading-tight">Google Play</span>
-              </div>
-            </a>
-          </div>
+              {Capacitor.getPlatform() !== 'ios' && (
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.detallemexicano.app&pcampaignid=web_share"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-5 py-2.5 bg-black hover:bg-gray-800 text-white rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 border border-white/10 w-64 sm:w-auto"
+                >
+                  <FaGooglePlay size={24} className="ml-1" />
+                  <div className="flex flex-col items-start whitespace-nowrap">
+                    <span className="text-[10px] uppercase font-semibold leading-none text-gray-300">DISPONIBLE EN</span>
+                    <span className="text-sm font-bold leading-tight">Google Play</span>
+                  </div>
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

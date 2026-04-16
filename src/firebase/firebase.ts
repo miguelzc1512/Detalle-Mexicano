@@ -1,6 +1,6 @@
 // src/firebase/firebase.ts
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import {
   initializeAuth,
@@ -27,7 +27,10 @@ const firebaseConfig = {
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // --- Firestore / Storage
-export const db = getFirestore(app);
+export const db = Capacitor.isNativePlatform() 
+  ? initializeFirestore(app, { experimentalForceLongPolling: true } as any)
+  : getFirestore(app);
+  
 export const storage = getStorage(app);
 
 // --- Auth (CORREGIDO) ---

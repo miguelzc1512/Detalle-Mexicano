@@ -120,15 +120,11 @@
 @keyframes reveal  { to { clip-path: inset(0 0 0 0); } }
 
 /* =========================================================
-   FIX: márgenes simétricos + bloquear scroll lateral
+   FIX: márgenes simétricos
    ========================================================= */
 html, body, #root { 
   width: 100%;
-  overflow-x: hidden;
   background-color: #ffffff; /* Force white background to prevent gray overscroll */
-}
-@supports (overflow: clip) {
-  html, body, #root { overflow-x: clip; }
 }
 *, *::before, *::after { box-sizing: border-box; }
 
