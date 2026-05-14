@@ -25,7 +25,7 @@ import UpsellCarousel from "@/components/UpsellCarousel";
 import PaymentSection, { type PaymentTotals } from "./PaymentSection";
 
 // Iconos
-import { Tag, FileText, CheckCircle2, Truck, MapPin, AlertCircle, Trash2, ChevronDown, Calendar, Clock } from "lucide-react";
+import { Tag, FileText, CheckCircle2, Truck, MapPin, AlertCircle, Trash2, ChevronDown, Calendar, Clock, Smartphone } from "lucide-react";
 
 // --- Utilerías y Tipos ---
 type CartItem = {
