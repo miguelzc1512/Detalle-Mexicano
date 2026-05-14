@@ -33,7 +33,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "SYNC_REWARDS": {
       // Remover los que ya no aplican y de una vez filtrar
-      let newItems = state.items.filter(item => !action.payload.rewardIdsToRemove.includes(item.id));
+      const newItems = state.items.filter(item => !action.payload.rewardIdsToRemove.includes(item.id));
       
       // Asegurarnos que los premios sigan marcados como premios siempre
       for (const reqReward of action.payload.rewardsToAdd) {

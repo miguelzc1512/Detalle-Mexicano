@@ -268,7 +268,7 @@ export default function ProductEditor() {
                 })
             );
             
-            let finalImages = uploadedUrlsList.filter(img => !deletedImagesUrl.includes(img));
+            const finalImages = uploadedUrlsList.filter(img => !deletedImagesUrl.includes(img));
 
             if (newImages360.length > 0) {
                 const uploaded360 = await Promise.all(

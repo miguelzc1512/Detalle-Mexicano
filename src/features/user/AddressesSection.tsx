@@ -210,7 +210,7 @@ export default function AddressesSection({ userId }: { userId?: string }) {
   };
 
   const handlePhoneChange = (raw: string) => {
-    let digits = raw.replace(/\D/g, "").slice(0, 10);
+    const digits = raw.replace(/\D/g, "").slice(0, 10);
     let formatted = digits;
     if (digits.length > 2 && digits.length <= 6) formatted = digits.replace(/(\d{2})(\d{1,4})/, "$1 $2");
     else if (digits.length > 6) formatted = digits.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3");

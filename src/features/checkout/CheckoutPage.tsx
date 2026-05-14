@@ -137,6 +137,7 @@ export default function CheckoutPage() {
   }, []);
 
   const address = state?.address ?? { full: "", name: "", phone: "", references: "" };
+  const sender = state?.sender ?? { name: "", phone: "" };
   const deliveryDate = state?.deliveryDate || "";
   const timeSlot = state?.timeSlot || "";
 
@@ -310,6 +311,7 @@ export default function CheckoutPage() {
         couponCode: appliedCoupon ? appliedCoupon.code : null,
         deliveryDate, timeSlot,
         address, recipient: address.name, phone: address.phone, references: address.references,
+        sender,
         buyerEmail: emailUsed, buyerId: user?.uid || null,
         dedicatoria: mensaje,
         status: "capturando",
@@ -361,6 +363,7 @@ export default function CheckoutPage() {
           couponCode: appliedCoupon ? appliedCoupon.code : null,
           deliveryDate, timeSlot,
           address, recipient: address.name, phone: address.phone, references: address.references,
+          sender,
           buyerEmail: emailUsed, buyerId: user?.uid || null,
           dedicatoria: mensaje,
           status: "creado",
@@ -394,6 +397,7 @@ export default function CheckoutPage() {
           <p><strong>Total pagado:</strong> ${total.toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</p>
           <p><strong>Fecha de entrega:</strong> ${deliveryDate}</p>
           <p><strong>Horario:</strong> ${timeSlot || 'Sin horario seleccionado'}</p>
+          <p><strong>Quien envía:</strong> ${sender.name || 'No especificado'} (${sender.phone || 'No especificado'})</p>
           <p><strong>Dirección:</strong> ${address.full}</p>
           ${mensaje ? `<p><strong>Dedicatoria:</strong> "${mensaje}"</p>` : ''}
           <hr/>
@@ -500,9 +504,16 @@ export default function CheckoutPage() {
               <h3 className="font-bold mb-2 flex gap-2 text-[#181113]"><MapPin size={18} className="text-[#9acbee]" /> Dirección</h3>
               <p className="text-sm text-gray-600 line-clamp-2">{address.full}</p>
             </div>
-            <div className="md:col-span-2 pt-4 border-t border-gray-100">
-              <button onClick={() => setOpenDedicatoria(true)} className="flex gap-2 text-sm font-bold text-[#9acbee]"><FileText size={18} /> {mensaje ? "Editar dedicatoria" : "Agregar dedicatoria o mensaje"}</button>
-              {mensaje && <p className="mt-2 text-xs italic text-gray-500 bg-gray-50 p-2 rounded-lg border border-gray-100">"{mensaje}"</p>}
+            <div className="md:col-span-2 pt-4 border-t border-gray-100 flex flex-col md:flex-row gap-6">
+              <div className="flex-1">
+                <h3 className="font-bold mb-2 flex gap-2 text-[#181113]"><Smartphone size={18} className="text-[#9acbee]" /> Contacto (Quien envía)</h3>
+                <p className="text-sm text-gray-600 font-medium">{sender.name || "No especificado"}</p>
+                {sender.phone && <p className="text-xs text-gray-500 mt-0.5">{sender.phone}</p>}
+              </div>
+              <div className="flex-1 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6">
+                <button onClick={() => setOpenDedicatoria(true)} className="flex gap-2 text-sm font-bold text-[#9acbee] mb-2"><FileText size={18} /> {mensaje ? "Editar dedicatoria" : "Agregar dedicatoria o mensaje"}</button>
+                {mensaje && <p className="text-xs italic text-gray-500 bg-gray-50 p-2 rounded-lg border border-gray-100">"{mensaje}"</p>}
+              </div>
             </div>
           </div>
           {!stockOk && stockMsg && <div className="bg-red-50 p-4 rounded-xl text-red-600 text-sm flex gap-2 border border-red-100"><AlertCircle className="shrink-0" /> {stockMsg}</div>}

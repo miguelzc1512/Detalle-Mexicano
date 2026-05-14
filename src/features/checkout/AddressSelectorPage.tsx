@@ -123,6 +123,8 @@ export default function AddressSelectorPage() {
   });
   const [recipient, setRecipient] = useState("");
   const [phone, setPhone] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [senderPhone, setSenderPhone] = useState("");
   const [references, setReferences] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof AddressForm | "recipient" | "phone", string>>>({});
 
@@ -171,6 +173,9 @@ export default function AddressSelectorPage() {
     if (!recipient.trim()) e.recipient = "Necesario";
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length !== 10) e.phone = "10 dígitos";
+    if (!senderName.trim()) (e as any).senderName = "Necesario";
+    const sPhoneDigits = senderPhone.replace(/\D/g, "");
+    if (sPhoneDigits.length !== 10) (e as any).senderPhone = "10 dígitos";
     setErrors(e);
   }, [form, recipient, phone]);
 
@@ -181,13 +186,14 @@ export default function AddressSelectorPage() {
       street: addr.street, number: addr.number, neighborhood: addr.neighborhood, state: addr.state, city: addr.city, postalCode: addr.postalCode,
     });
     setRecipient(addr.recipient); setPhone(addr.phone); setReferences(addr.references || "");
+    setSenderName(""); setSenderPhone(""); // Sender info is usually per-order
     if (addr.lat && addr.lng) { setPosition({ lat: addr.lat, lng: addr.lng }); } else { setPosition(null); }
   };
 
   const handleClearSelection = () => {
     setSelectedAddressId(null);
     setForm({ street: "", number: "", neighborhood: "", state: "", city: "", postalCode: "" });
-    setRecipient(""); setPhone(""); setReferences(""); setPosition(null);
+    setRecipient(""); setPhone(""); setSenderName(""); setSenderPhone(""); setReferences(""); setPosition(null);
   };
 
   const onPlaceChanged = () => {
@@ -269,7 +275,31 @@ export default function AddressSelectorPage() {
 
   const finalizeCheckout = (lat: number | null, lng: number | null) => {
     const full = [`${form.street} ${form.number}`.trim(), form.neighborhood, form.city, form.state, form.postalCode ? `CP ${form.postalCode}` : ""].filter(Boolean).join(", ");
-    navigate("/checkout", { state: { items, deliveryDate, timeSlot, address: { full, name: recipient, phone, street: form.street, number: form.number, neighborhood: form.neighborhood, city: form.city || "", state: form.state, postalCode: form.postalCode, lat, lng, references } } });
+    navigate("/checkout", {
+      state: {
+        items,
+        deliveryDate,
+        timeSlot,
+        address: {
+          full,
+          name: recipient,
+          phone,
+          street: form.street,
+          number: form.number,
+          neighborhood: form.neighborhood,
+          city: form.city || "",
+          state: form.state,
+          postalCode: form.postalCode,
+          lat,
+          lng,
+          references
+        },
+        sender: {
+          name: senderName,
+          phone: senderPhone
+        }
+      }
+    });
   };
 
   const handleSaveAndContinue = async () => {
@@ -389,8 +419,20 @@ export default function AddressSelectorPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre quien recibe</label><input value={recipient} onChange={(e) => setRecipient(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!recipient)}`} placeholder="Nombre completo" /></div>
-          <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono</label><input value={phone} onChange={(e) => { let d = e.target.value.replace(/\D/g, "").slice(0, 10); if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); setPhone(d); }} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`} placeholder="10 dígitos" maxLength={12} inputMode="numeric" /></div>
+          <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien recibe</label><input value={phone} onChange={(e) => { let d = e.target.value.replace(/\D/g, "").slice(0, 10); if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); setPhone(d); }} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`} placeholder="10 dígitos" maxLength={12} inputMode="numeric" /></div>
         </div>
+
+        <hr className="border-gray-50" />
+
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Información de contacto (Quien envía)</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de quien envía</label><input value={senderName} onChange={(e) => setSenderName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!senderName)}`} placeholder="Tu nombre completo" /></div>
+            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien envía</label><input value={senderPhone} onChange={(e) => { let d = e.target.value.replace(/\D/g, "").slice(0, 10); if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); setSenderPhone(d); }} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(senderPhone.replace(/\D/g, "").length === 10)}`} placeholder="10 dígitos" maxLength={12} inputMode="numeric" /></div>
+          </div>
+        </div>
+
+        <hr className="border-gray-50" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Estado</label><select value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} className={`w-full p-3 rounded-xl border outline-none bg-white ${redIfEmpty(!!form.state)}`}><option value="">Selecciona</option>{MX_STATES.map(s => <option key={s} value={s}>{s}</option>)}</select></div>
           <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Ciudad / Municipio</label><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={`w-full p-3 rounded-xl border outline-none ${redIfEmpty(!!form.city)}`} /></div>
