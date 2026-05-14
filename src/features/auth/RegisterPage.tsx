@@ -47,10 +47,6 @@ export default function RegisterPage() {
       setError("La contraseña debe tener al menos 6 caracteres.");
       return;
     }
-    if (!birthDate) {
-      setError("Por favor ingresa tu fecha de nacimiento.");
-      return;
-    }
     if (!acceptTerms) {
       setError("Debes aceptar los términos y condiciones para continuar.");
       return;
@@ -213,10 +209,9 @@ export default function RegisterPage() {
 
           {/* FECHA NACIMIENTO */}
           <div>
-            <label className="block text-sm font-semibold text-[#181113] mb-2">Fecha de Nacimiento</label>
+            <label className="block text-sm font-semibold text-[#181113] mb-2">Fecha de Nacimiento (Opcional)</label>
             <input
               type="date"
-              required
               className={`w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#9acbee] focus:border-transparent outline-none transition-all ${!birthDate ? 'text-gray-400' : 'text-[#181113]'}`}
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}

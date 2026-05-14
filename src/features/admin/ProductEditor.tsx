@@ -624,7 +624,7 @@ export default function ProductEditor() {
                                             <button onClick={() => removeDetail(key)} className="opacity-0 group-hover:opacity-100 text-red-400"><XMarkIcon className="w-4 h-4" /></button>
                                         </li>
                                     ))}
-                                    {Object.keys(producto.detalles).length === 0 && (
+                                    {Object.keys(producto.detalles || {}).length === 0 && (
                                         <p className="text-gray-300 italic text-sm">Sin detalles técnicos (Material, Medidas, etc.)</p>
                                     )}
                                 </ul>

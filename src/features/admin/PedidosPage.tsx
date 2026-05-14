@@ -19,13 +19,13 @@ type FirestoreTimestamp = { seconds: number; nanoseconds: number };
 type Status = "capturando" | "creado" | "procesando" | "confirmado" | "aceptado" | "en_camino" | "entregado" | "cancelado" | "error_procesamiento";
 
 const STATUS_OPTIONS: { value: Status; label: string }[] = [
-  { value: "capturando", label: "En Pago (PayPal/Stripe)" },
-  { value: "creado", label: "Pago Exitoso (Nuevo)" },
-  { value: "procesando", label: "Procesando (Stock Restado)" }, // Replaces Confirmado workflow
+  { value: "capturando", label: "En Pago" },
+  { value: "creado", label: "Pago Exitoso" },
+  { value: "procesando", label: "Procesando" }, // Replaces Confirmado workflow
   // { value: "confirmado", label: "Confirmado (Legacy)" }, // Optional: keep hidden or remove if no longer needed
-  { value: "aceptado", label: "Aceptado (Manual)" },
-  { value: "en_camino", label: "En camino (Manual)" },
-  { value: "entregado", label: "Entregado (Manual)" },
+  { value: "aceptado", label: "Aceptado" },
+  { value: "en_camino", label: "En camino" },
+  { value: "entregado", label: "Entregado" },
   { value: "cancelado", label: "Cancelado" },
   { value: "error_procesamiento", label: "Error de Procesamiento" },
 ];
@@ -256,6 +256,7 @@ export default function PedidosPage() {
   const [loading, setLoading] = useState(true);
   const [sel, setSel] = useState<Pedido | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [showInPayment, setShowInPayment] = useState(false);
 
   useEffect(() => {
     if (!auth) {
@@ -289,7 +290,16 @@ export default function PedidosPage() {
   }, []);
 
   const empty = useMemo(() => !pedidos.length && !loading, [pedidos, loading]);
-  const pedidosActivos = useMemo(() => pedidos.filter((p) => !p.deleted), [pedidos]);
+
+  const filteredPedidos = useMemo(() => {
+    let list = pedidos.filter((p) => !p.deleted);
+    if (!showInPayment) {
+      list = list.filter((p) => p.status !== "capturando");
+    }
+    return list;
+  }, [pedidos, showInPayment]);
+
+  const pedidosActivos = filteredPedidos;
 
   // ---- Email Logic ----
   async function sendStatusEmail(pedido: Pedido, newStatus: Status) {
@@ -363,7 +373,24 @@ export default function PedidosPage() {
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <h1 className="text-3xl font-bold text-[#181113]">Backoffice de Pedidos</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-3xl font-bold text-[#181113]">Backoffice de Pedidos</h1>
+
+        <div className="flex items-center gap-3 bg-white border border-[#e6dbde] px-4 py-2 rounded-xl shadow-sm">
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              className="sr-only peer"
+              checked={showInPayment}
+              onChange={() => setShowInPayment(!showInPayment)}
+            />
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#9acbee]"></div>
+          </label>
+          <span className="text-sm font-medium text-gray-700">
+            {showInPayment ? "Ocultar 'En Pago'" : "Mostrar 'En Pago'"}
+          </span>
+        </div>
+      </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
         {pedidosActivos.map((pedido) => {
