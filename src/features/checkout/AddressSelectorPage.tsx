@@ -420,8 +420,34 @@ export default function AddressSelectorPage() {
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Información de contacto (Quien envía)</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de quien envía</label><input value={senderName} onChange={(e) => setSenderName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!senderName)}`} placeholder="Tu nombre completo" /></div>
-            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien envía</label><input value={senderPhone} onChange={(e) => { let d = e.target.value.replace(/\D/g, "").slice(0, 10); if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); setSenderPhone(d); }} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(senderPhone.replace(/\D/g, "").length === 10)}`} placeholder="10 dígitos" maxLength={12} inputMode="numeric" /></div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de quien envía</label>
+              <input 
+                value={senderName} 
+                onChange={(e) => setSenderName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} 
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!senderName)}`} 
+                placeholder="Tu nombre completo"
+                autoComplete="off"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien envía</label>
+              <input 
+                value={senderPhone} 
+                onChange={(e) => { 
+                  let d = e.target.value.replace(/\D/g, "").slice(0, 10); 
+                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); 
+                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); 
+                  setSenderPhone(d); 
+                }} 
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(senderPhone.replace(/\D/g, "").length === 10)}`} 
+                placeholder="10 dígitos" 
+                maxLength={12} 
+                inputMode="numeric"
+                autoComplete="off"
+              />
+              <p className="text-[10px] text-gray-400 mt-1 ml-1">* Cualquier tema del envío nos contactaremos a este número</p>
+            </div>
           </div>
         </div>
 
@@ -430,8 +456,33 @@ export default function AddressSelectorPage() {
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Datos de quien recibe</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre quien recibe</label><input value={recipient} onChange={(e) => setRecipient(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!recipient)}`} placeholder="Nombre completo" /></div>
-            <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien recibe</label><input value={phone} onChange={(e) => { let d = e.target.value.replace(/\D/g, "").slice(0, 10); if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); setPhone(d); }} className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`} placeholder="10 dígitos" maxLength={12} inputMode="numeric" /></div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre quien recibe</label>
+              <input 
+                value={recipient} 
+                onChange={(e) => setRecipient(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} 
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!recipient)}`} 
+                placeholder="Nombre completo" 
+                autoComplete="off"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien recibe</label>
+              <input 
+                value={phone} 
+                onChange={(e) => { 
+                  let d = e.target.value.replace(/\D/g, "").slice(0, 10); 
+                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); 
+                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); 
+                  setPhone(d); 
+                }} 
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`} 
+                placeholder="10 dígitos" 
+                maxLength={12} 
+                inputMode="numeric"
+                autoComplete="off"
+              />
+            </div>
           </div>
         </div>
 
