@@ -478,7 +478,7 @@ export default function DashboardPage() {
                 return (
                   <li key={c.id} className="flex flex-col">
                     <span className="font-semibold text-[#181113] text-sm">
-                      {c.code} — {c.percent}% OFF
+                      {c.code} — {c.percent > 0 ? `${c.percent}% OFF` : ""}{c.percent > 0 && c.freeShipping ? " + " : ""}{c.percent === 0 && c.freeShipping ? "Envío Gratis" : (c.freeShipping ? "Envío Gratis" : "")}
                     </span>
 
                     {expDate && (

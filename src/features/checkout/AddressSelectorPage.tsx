@@ -126,7 +126,7 @@ export default function AddressSelectorPage() {
   const [senderName, setSenderName] = useState("");
   const [senderPhone, setSenderPhone] = useState("");
   const [references, setReferences] = useState("");
-  const [errors, setErrors] = useState<Partial<Record<keyof AddressForm | "recipient" | "phone", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof AddressForm | "recipient" | "phone" | "senderName" | "senderPhone", string>>>({});
 
   // Mapa
   const [showMap, setShowMap] = useState(false);
@@ -173,11 +173,14 @@ export default function AddressSelectorPage() {
     if (!recipient.trim()) e.recipient = "Necesario";
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length !== 10) e.phone = "10 dígitos";
-    if (!senderName.trim()) (e as any).senderName = "Necesario";
+
+    // Validación del remitente (sender)
+    if (!senderName.trim()) e.senderName = "Necesario";
     const sPhoneDigits = senderPhone.replace(/\D/g, "");
-    if (sPhoneDigits.length !== 10) (e as any).senderPhone = "10 dígitos";
+    if (sPhoneDigits.length !== 10) e.senderPhone = "10 dígitos";
+
     setErrors(e);
-  }, [form, recipient, phone]);
+  }, [form, recipient, phone, senderName, senderPhone]);
 
   // Handlers Selección
   const handleSelectSavedAddress = (addr: SavedAddress) => {
@@ -411,9 +414,19 @@ export default function AddressSelectorPage() {
           {selectedAddressId ? "Verifica los datos de envío" : "Ingresa la dirección de envío"}
         </h2>
 
-        {!isNative && !selectedAddressId && isLoaded && (
+        {!isNative && !selectedAddressId && (
           <div className="mb-4">
-            <WebAddressAutocomplete onLoadAuto={onLoadAuto} onPlaceChanged={onPlaceChanged} />
+            {isLoaded ? (
+              <WebAddressAutocomplete onLoadAuto={onLoadAuto} onPlaceChanged={onPlaceChanged} />
+            ) : loadError ? (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600">
+                Error al cargar el buscador de direcciones: {loadError.message}
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-xs text-gray-400 animate-pulse flex items-center gap-2">
+                <Search size={14} className="animate-bounce" /> Cargando buscador de direcciones...
+              </div>
+            )}
           </div>
         )}
 
@@ -422,31 +435,31 @@ export default function AddressSelectorPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1">
               <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de quien envía</label>
-              <input 
-                value={senderName} 
-                onChange={(e) => setSenderName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} 
-                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!senderName)}`} 
+              <input
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))}
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!senderName)}`}
                 placeholder="Tu nombre completo"
                 autoComplete="off"
               />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien envía</label>
-              <input 
-                value={senderPhone} 
-                onChange={(e) => { 
-                  let d = e.target.value.replace(/\D/g, "").slice(0, 10); 
-                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); 
-                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); 
-                  setSenderPhone(d); 
-                }} 
-                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(senderPhone.replace(/\D/g, "").length === 10)}`} 
-                placeholder="10 dígitos" 
-                maxLength={12} 
+              <input
+                value={senderPhone}
+                onChange={(e) => {
+                  let d = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3");
+                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2");
+                  setSenderPhone(d);
+                }}
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(senderPhone.replace(/\D/g, "").length === 10)}`}
+                placeholder="10 dígitos"
+                maxLength={12}
                 inputMode="numeric"
                 autoComplete="off"
               />
-              <p className="text-[10px] text-gray-400 mt-1 ml-1">* Cualquier tema del envío nos contactaremos a este número</p>
+              <p className="text-[10px] text-gray-400 mt-1 ml-1">* Cualquier situación del envío nos contactaremos a este número</p>
             </div>
           </div>
         </div>
@@ -458,27 +471,27 @@ export default function AddressSelectorPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1">
               <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nombre quien recibe</label>
-              <input 
-                value={recipient} 
-                onChange={(e) => setRecipient(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))} 
-                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!recipient)}`} 
-                placeholder="Nombre completo" 
+              <input
+                value={recipient}
+                onChange={(e) => setRecipient(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, ""))}
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(!!recipient)}`}
+                placeholder="Nombre completo"
                 autoComplete="off"
               />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold text-gray-500 uppercase ml-1">Teléfono de quien recibe</label>
-              <input 
-                value={phone} 
-                onChange={(e) => { 
-                  let d = e.target.value.replace(/\D/g, "").slice(0, 10); 
-                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3"); 
-                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2"); 
-                  setPhone(d); 
-                }} 
-                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`} 
-                placeholder="10 dígitos" 
-                maxLength={12} 
+              <input
+                value={phone}
+                onChange={(e) => {
+                  let d = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  if (d.length > 6) d = d.replace(/(\d{2})(\d{4})(\d{1,4})/, "$1 $2 $3");
+                  else if (d.length > 2) d = d.replace(/(\d{2})(\d{1,4})/, "$1 $2");
+                  setPhone(d);
+                }}
+                className={`w-full p-3 rounded-xl border outline-none transition-all ${redIfEmpty(phone.replace(/\D/g, "").length === 10)}`}
+                placeholder="10 dígitos"
+                maxLength={12}
                 inputMode="numeric"
                 autoComplete="off"
               />

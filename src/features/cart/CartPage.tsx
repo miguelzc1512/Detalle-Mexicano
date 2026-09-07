@@ -408,7 +408,7 @@ const CartPage: React.FC = () => {
   const [timeSlot, setTimeSlot] = useState<"8-13" | "12-17" | "15-18">("8-13");
 
   const now = new Date();
-  const isAfterCutoff = now.getHours() >= 16;
+  const isAfterCutoff = now.getHours() >= 13;
 
   const today = atMidnight(new Date());
   const tomorrow = atMidnight(addDays(today, 1));
@@ -717,10 +717,10 @@ const CartPage: React.FC = () => {
                   }}
                   disabled={tomorrowBlocked}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${isTomorrow
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : tomorrowBlocked
-                        ? "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
-                        : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : tomorrowBlocked
+                      ? "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
                   <span className="text-xs font-bold uppercase tracking-wider mb-1">Mañana</span>
@@ -736,10 +736,10 @@ const CartPage: React.FC = () => {
                   }}
                   disabled={dayAfterBlocked}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${isDayAfter
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : dayAfterBlocked
-                        ? "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
-                        : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : dayAfterBlocked
+                      ? "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
                   <span className="text-xs font-bold uppercase tracking-wider mb-1">Pasado</span>
@@ -751,8 +751,8 @@ const CartPage: React.FC = () => {
                 <button
                   onClick={() => mode === "mobile" ? setShowMobileModal(true) : setShowDesktopModal(true)}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${isCustom || showDesktopModal || showMobileModal
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : "bg-gray-50 border-gray-100 text-gray-500 hover:bg-white hover:border-gray-200"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : "bg-gray-50 border-gray-100 text-gray-500 hover:bg-white hover:border-gray-200"
                     }`}
                 >
                   <CalendarIcon size={20} className={`mb-1 ${isCustom ? "opacity-100" : "opacity-80"}`} />
@@ -779,8 +779,8 @@ const CartPage: React.FC = () => {
                 <button
                   onClick={() => setTimeSlot("8-13")}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${timeSlot === "8-13"
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
                   <Sun size={20} className={`mb-1 ${timeSlot === "8-13" ? "opacity-100" : "opacity-60"}`} />
@@ -792,8 +792,8 @@ const CartPage: React.FC = () => {
                 <button
                   onClick={() => setTimeSlot("12-17")}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${timeSlot === "12-17"
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
                   <Sunset size={20} className={`mb-1 ${timeSlot === "12-17" ? "opacity-100" : "opacity-60"}`} />
@@ -805,8 +805,8 @@ const CartPage: React.FC = () => {
                 <button
                   onClick={() => setTimeSlot("15-18")}
                   className={`relative flex flex-col items-center justify-center h-24 rounded-2xl border-2 transition-all ${timeSlot === "15-18"
-                      ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
-                      : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
+                    ? "bg-[#9acbee] border-[#9acbee] text-white shadow-lg shadow-blue-100 scale-[1.02]"
+                    : "bg-white border-gray-100 text-gray-600 hover:border-[#9acbee] hover:shadow-md"
                     }`}
                 >
                   <Moon size={20} className={`mb-1 ${timeSlot === "15-18" ? "opacity-100" : "opacity-60"}`} />
@@ -833,7 +833,7 @@ const CartPage: React.FC = () => {
             const originalTotal = safeItems.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
             const subtotalDesc = safeItems.reduce((sum, item) => sum + ((item.promoPrice || item.precio) * item.cantidad), 0);
             const totalDescuento = originalTotal - subtotalDesc;
-            
+
             return (
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mt-8">
                 <h3 className="font-bold text-[#181113] mb-3">Resumen de tu carrito</h3>

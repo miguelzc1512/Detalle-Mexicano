@@ -164,6 +164,17 @@ export default function CheckoutPage() {
     }
   }, [hasDiscountedItems, appliedCoupon]);
 
+  // Validar si el cupón por producto sigue siendo válido en el carrito
+  useEffect(() => {
+    if (appliedCoupon && appliedCoupon.appliesTo === "selected" && Array.isArray(appliedCoupon.productIds) && appliedCoupon.productIds.length > 0) {
+      const matchesCart = items.some(i => appliedCoupon.productIds!.includes(i.id));
+      if (!matchesCart) {
+        setAppliedCoupon(null);
+        setCouponError("Se ha removido el cupón porque el producto elegible ya no se encuentra en el carrito.");
+      }
+    }
+  }, [items, appliedCoupon]);
+
   // Cargamos cupones
   useEffect(() => {
     getDocs(collection(db, "cupones")).then(snap => setAllCoupons(snap.docs.map(d => d.data() as Coupon)));
@@ -175,7 +186,13 @@ export default function CheckoutPage() {
     items.forEach((i) => {
       const base = Number(i.promoPrice ?? i.precio ?? 0);
       const qty = Math.max(1, Number(i.cantidad || 0));
-      const factor = appliedCoupon ? Math.max(0, 1 - (appliedCoupon.percent || 0) / 100) : 1;
+
+      let appliesToThisItem = true;
+      if (appliedCoupon && appliedCoupon.appliesTo === "selected" && Array.isArray(appliedCoupon.productIds) && appliedCoupon.productIds.length > 0) {
+        appliesToThisItem = appliedCoupon.productIds.includes(i.id);
+      }
+
+      const factor = (appliedCoupon && appliesToThisItem) ? Math.max(0, 1 - (appliedCoupon.percent || 0) / 100) : 1;
       const finalUnit = base * factor;
       baseSum += base * qty;
       discountedSum += finalUnit * qty;
@@ -192,10 +209,18 @@ export default function CheckoutPage() {
   useEffect(() => { getDocs(collectionGroup(db, "codigos")).then(snap => { setValidZips(snap.docs.map(d => String(d.data().code))); setZipsReady(true); }); }, []);
 
   const isOutOfCoverage = useMemo(() => zipsReady && address.postalCode?.length === 5 && !validZips.includes(address.postalCode), [zipsReady, validZips, address]);
-  const shippingFinal = appliedCoupon?.freeShipping ? 0 : (isOutOfCoverage ? 250 : 150);
+
+  const isFreeShippingApplied = useMemo(() => {
+    if (!appliedCoupon?.freeShipping) return false;
+    if (appliedCoupon.appliesTo === "selected" && Array.isArray(appliedCoupon.productIds) && appliedCoupon.productIds.length > 0) {
+      return items.some(i => appliedCoupon.productIds!.includes(i.id));
+    }
+    return true;
+  }, [appliedCoupon, items]);
+
+  const shippingFinal = isFreeShippingApplied ? 0 : (isOutOfCoverage ? 250 : 150);
   const total = subtotal + shippingFinal;
 
-  // 🔥🔥🔥 AQUÍ ESTÁ LA CORRECCIÓN CLAVE 🔥🔥🔥
   const applyCoupon = async () => {
     if (hasDiscountedItems) {
       setCouponError("Los cupones no son acumulables con productos en oferta.");
@@ -207,7 +232,6 @@ export default function CheckoutPage() {
     let found = allCoupons.find(c => c.code === couponCode.toUpperCase());
 
     // 2. Opcional: Para mayor seguridad, refrescamos el dato desde Firebase
-    // Esto evita que si el usuario abrió la página hace 1 hora, use un cupón viejo.
     if (found) {
       try {
         const q = query(collection(db, "cupones"), where("code", "==", couponCode.toUpperCase()));
@@ -224,14 +248,20 @@ export default function CheckoutPage() {
       return;
     }
 
-    // 3. VALIDAR LÍMITE DE USO (Fix del problema)
+    // 3. VALIDAR PRODUCTOS ELEGIBLES (si el cupón es específico para productos)
+    if (found.appliesTo === "selected" && Array.isArray(found.productIds) && found.productIds.length > 0) {
+      const matchesCart = items.some(i => found.productIds!.includes(i.id));
+      if (!matchesCart) {
+        setCouponError("Este cupón solo es válido para ciertos productos que no están en tu carrito.");
+        setAppliedCoupon(null);
+        return;
+      }
+    }
+
+    // 4. VALIDAR LÍMITE DE USO
     const used = found.usedCount || 0;
     const isBirthday = found.code?.startsWith("HBD-");
 
-    // Nueva lógica: 
-    // 1. Si hay maxUses definido (número > 0), ese es el límite.
-    // 2. Si es HBD- y no hay maxUses, el límite es 1.
-    // 3. De lo contrario, es Infinity (Ilimitado).
     let limit = Infinity;
     if (typeof found.maxUses === 'number' && found.maxUses > 0) {
       limit = found.maxUses;
@@ -245,7 +275,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    // 4. VALIDAR VIGENCIA (Opcional pero recomendado)
+    // 5. VALIDAR VIGENCIA
     if (found.expiresAt) {
       const expDate = found.expiresAt.toDate ? found.expiresAt.toDate() : new Date(found.expiresAt);
       if (new Date() > expDate) {
@@ -482,7 +512,11 @@ export default function CheckoutPage() {
               </div>
               {hasDiscountedItems && !couponError && <p className="text-xs text-amber-500 mt-2 font-medium flex items-center gap-1"><AlertCircle size={12} /> Cupones no acumulables con ofertas activas.</p>}
               {couponError && <p className="text-xs text-red-500 mt-2 font-medium">{couponError}</p>}
-              {appliedCoupon && <p className="text-xs text-emerald-600 mt-2 font-bold flex items-center gap-1"><CheckCircle2 size={12} /> Cupón aplicado: {appliedCoupon.percent}% desc</p>}
+              {appliedCoupon && (
+                <p className="text-xs text-emerald-600 mt-2 font-bold flex items-center gap-1">
+                  <CheckCircle2 size={12} /> Cupón aplicado: {appliedCoupon.percent > 0 ? `${appliedCoupon.percent}% desc` : ""}{appliedCoupon.percent > 0 && appliedCoupon.freeShipping ? " + " : ""}{appliedCoupon.freeShipping ? "Envío Gratis" : ""}
+                </p>
+              )}
             </div>
             <div className="space-y-2 pt-4 border-t border-dashed text-sm">
               <div className="flex justify-between"><span>Subtotal</span><span>${subtotal.toLocaleString()}</span></div>
@@ -511,7 +545,12 @@ export default function CheckoutPage() {
                 {sender.phone && <p className="text-xs text-gray-500 mt-0.5">{sender.phone}</p>}
               </div>
               <div className="flex-1 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6">
-                <button onClick={() => setOpenDedicatoria(true)} className="flex gap-2 text-sm font-bold text-[#9acbee] mb-2"><FileText size={18} /> {mensaje ? "Editar dedicatoria" : "Agregar dedicatoria o mensaje"}</button>
+                <button 
+                  onClick={() => setOpenDedicatoria(true)} 
+                  className={`flex gap-2 text-sm font-bold text-[#9acbee] mb-2 transition-all ${!mensaje ? 'animate-pulse-button' : ''}`}
+                >
+                  <FileText size={18} /> {mensaje ? "Editar dedicatoria" : "Agregar dedicatoria o mensaje"}
+                </button>
                 {mensaje && <p className="text-xs italic text-gray-500 bg-gray-50 p-2 rounded-lg border border-gray-100">"{mensaje}"</p>}
               </div>
             </div>

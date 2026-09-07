@@ -245,7 +245,14 @@ export default function DescuentosPage() {
         e.preventDefault();
         const code = cCode.trim().toUpperCase();
         const percentVal = parseInt(cPercent || "0", 10);
-        if (!code || (percentVal <= 0 && !cFreeShip)) return;
+        if (!code || (percentVal <= 0 && !cFreeShip)) {
+            alert("Ingresa un código y al menos un % de descuento o marca Envío Gratis.");
+            return;
+        }
+        if (scope === "selected" && selectedIds.length === 0) {
+            alert("Debes seleccionar al menos un producto cuando el cupón es para productos específicos.");
+            return;
+        }
 
         setSavingCoupon(true);
         try {
@@ -260,8 +267,8 @@ export default function DescuentosPage() {
             }
             const ref = await addDoc(collection(db, "cupones"), payload);
             setCoupons(prev => [{ id: ref.id, ...payload }, ...prev]);
-            setCCode(""); setCPercent(""); setCTtl(""); setCFreeShip(false); setSelectedIds([]);
-        } catch (e) { alert("Error"); } finally { setSavingCoupon(false); }
+            setCCode(""); setCPercent(""); setCTtl(""); setCFreeShip(false); setSelectedIds([]); setScope("all"); setSearch("");
+        } catch (e) { alert("Error al guardar el cupón"); } finally { setSavingCoupon(false); }
     };
 
     const removeCoupon = async (id: string, isBirthday = false) => {
@@ -325,7 +332,7 @@ export default function DescuentosPage() {
             {/* ========== TAB: CUPONES ========== */}
             {tab === "cupones" && (
                 <div className="grid lg:grid-cols-12 gap-8 animate-in fade-in">
-                    <div className="lg:col-span-4 space-y-6">
+                    <div className="lg:col-span-5 space-y-6">
                         <div className="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100 sticky top-4">
                             <h3 className="font-bold text-lg mb-4 flex items-center gap-2 text-[#181113]"><Gift size={20} className="text-[#9acbee]" /> Crear Nuevo Cupón</h3>
                             <form onSubmit={addCoupon} className="space-y-4">
@@ -333,30 +340,146 @@ export default function DescuentosPage() {
                                     <label className="text-xs font-bold text-gray-400 uppercase">Código</label>
                                     <input value={cCode} onChange={e => setCCode(e.target.value.toUpperCase())} placeholder="EJ: VERANO2026" className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#9acbee] outline-none font-mono uppercase tracking-wider text-[#181113]" />
                                 </div>
+
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <label className="text-xs font-bold text-gray-400 uppercase">% Descuento</label>
                                         <input type="number" min="0" max="100" value={cPercent} onChange={e => setCPercent(e.target.value)} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#9acbee] outline-none" placeholder="0" />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-gray-400 uppercase">Días</label>
-                                        <input type="number" min="1" value={cTtl} onChange={e => setCTtl(e.target.value)} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#9acbee] outline-none" placeholder="∞" />
+                                        <label className="text-xs font-bold text-gray-400 uppercase">Vigencia (Días)</label>
+                                        <input type="number" min="1" value={cTtl} onChange={e => setCTtl(e.target.value)} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#9acbee] outline-none" placeholder="∞ (Sin expiración)" />
                                     </div>
                                 </div>
-                                <label className="flex items-center gap-3 p-3 bg-blue-50/30 rounded-xl cursor-pointer border border-blue-100"><input type="checkbox" checked={cFreeShip} onChange={e => setCFreeShip(e.target.checked)} className="w-5 h-5 text-[#9acbee] rounded focus:ring-[#9acbee]" /><span className="text-sm font-bold text-[#181113]">Envío Gratis</span></label>
+
+                                <label className="flex items-center gap-3 p-3 bg-blue-50/30 rounded-xl cursor-pointer border border-blue-100 hover:bg-blue-50/60 transition">
+                                    <input type="checkbox" checked={cFreeShip} onChange={e => setCFreeShip(e.target.checked)} className="w-5 h-5 text-[#9acbee] rounded focus:ring-[#9acbee]" />
+                                    <span className="text-sm font-bold text-[#181113]">Incluir Envío Gratis</span>
+                                </label>
+
+                                {/* Selector de Alcance */}
+                                <div>
+                                    <label className="text-xs font-bold text-gray-400 uppercase block mb-2">Alcance del Cupón</label>
+                                    <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setScope("all"); setSelectedIds([]); }}
+                                            className={`py-2 px-3 text-xs font-bold rounded-lg transition ${scope === "all" ? "bg-white text-[#181113] shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+                                        >
+                                            🌐 Todo el catálogo
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setScope("selected")}
+                                            className={`py-2 px-3 text-xs font-bold rounded-lg transition ${scope === "selected" ? "bg-[#9acbee] text-white shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+                                        >
+                                            🎯 Productos específicos
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Selección Multiproducto cuando scope === 'selected' */}
+                                {scope === "selected" && (
+                                    <div className="space-y-3 p-4 bg-gray-50 rounded-2xl border border-gray-200 animate-in fade-in">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-bold text-gray-600">
+                                                Seleccionados: <strong className="text-[#9acbee]">{selectedIds.length}</strong>
+                                            </span>
+                                            {selectedIds.length > 0 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedIds([])}
+                                                    className="text-xs text-red-500 hover:underline font-medium"
+                                                >
+                                                    Deseleccionar todos
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <div className="relative">
+                                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                            <input
+                                                type="text"
+                                                value={search}
+                                                onChange={e => setSearch(e.target.value)}
+                                                placeholder="Buscar producto para cupón..."
+                                                className="w-full pl-8 pr-3 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#9acbee] outline-none"
+                                            />
+                                        </div>
+
+                                        <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 divide-y divide-gray-100">
+                                            {filteredProducts.length === 0 ? (
+                                                <p className="text-xs text-gray-400 text-center py-4">No se encontraron productos.</p>
+                                            ) : (
+                                                filteredProducts.map(p => {
+                                                    const isSelected = selectedIds.includes(p.id);
+                                                    return (
+                                                        <div
+                                                            key={p.id}
+                                                            onClick={() => {
+                                                                setSelectedIds(prev =>
+                                                                    isSelected ? prev.filter(id => id !== p.id) : [...prev, p.id]
+                                                                );
+                                                            }}
+                                                            className={`flex items-center gap-3 p-2 rounded-xl cursor-pointer transition select-none ${isSelected ? "bg-blue-50 border border-blue-200" : "hover:bg-gray-100 border border-transparent"}`}
+                                                        >
+                                                            <div className={`w-4 h-4 rounded border flex items-center justify-center transition shrink-0 ${isSelected ? "bg-[#9acbee] border-[#9acbee] text-white" : "border-gray-300 bg-white"}`}>
+                                                                {isSelected && <CheckCircle2 size={12} className="text-white" />}
+                                                            </div>
+                                                            <div className="w-8 h-8 rounded bg-gray-100 overflow-hidden shrink-0">
+                                                                {p.imagen ? <img src={p.imagen} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gray-200" />}
+                                                            </div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <p className="text-xs font-bold text-[#181113] truncate">{p.nombre}</p>
+                                                                <p className="text-[10px] text-gray-400">${p.precio}</p>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
                                 <button disabled={savingCoupon} className="w-full py-3 bg-[#9acbee] text-white font-bold rounded-xl hover:bg-[#8bbad9] transition shadow-lg shadow-blue-100 disabled:opacity-50">{savingCoupon ? "Guardando..." : "Crear Cupón"}</button>
                             </form>
                         </div>
                     </div>
-                    <div className="lg:col-span-8">
+                    <div className="lg:col-span-7">
                         <div className="grid sm:grid-cols-2 gap-4">
                             {coupons.map(c => {
                                 const { days, hours } = c.expiresAt ? splitRemaining(c.expiresAt.toMillis() - nowTs) : { days: 0, hours: 0 };
+                                const assignedProducts = c.productIds?.map(id => products.find(p => p.id === id)).filter(Boolean) || [];
+
                                 return (
-                                    <div key={c.id} className="bg-white p-5 rounded-[20px] shadow-sm border border-gray-100 relative group overflow-hidden hover:shadow-md transition">
-                                        <div className="absolute top-0 right-0 p-3 opacity-0 group-hover:opacity-100 transition"><button onClick={() => removeCoupon(c.id)} className="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-full"><Trash2 size={16} /></button></div>
-                                        <div className="flex justify-between items-start mb-2"><div className="bg-blue-50 text-[#9acbee] font-mono font-bold px-3 py-1 rounded-lg border border-blue-100 text-sm tracking-wide">{c.code}</div></div>
-                                        <div className="space-y-1"><div className="text-2xl font-black text-[#181113]">{c.percent > 0 ? `${c.percent}% OFF` : ""}{c.percent > 0 && c.freeShipping && " + "}{c.freeShipping && "Envío Gratis"}</div><p className="text-xs text-gray-500">Aplica a: <span className="font-bold text-gray-700">{c.appliesTo === 'all' ? 'Todo el catálogo' : `${c.productIds?.length} productos`}</span></p></div>
+                                    <div key={c.id} className="bg-white p-5 rounded-[20px] shadow-sm border border-gray-100 relative group overflow-hidden hover:shadow-md transition flex flex-col justify-between">
+                                        <div>
+                                            <div className="absolute top-0 right-0 p-3 opacity-0 group-hover:opacity-100 transition"><button onClick={() => removeCoupon(c.id)} className="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-full"><Trash2 size={16} /></button></div>
+                                            <div className="flex justify-between items-start mb-2"><div className="bg-blue-50 text-[#9acbee] font-mono font-bold px-3 py-1 rounded-lg border border-blue-100 text-sm tracking-wide">{c.code}</div></div>
+                                            <div className="space-y-1">
+                                                <div className="text-2xl font-black text-[#181113]">
+                                                    {c.percent > 0 ? `${c.percent}% OFF` : ""}
+                                                    {c.percent > 0 && c.freeShipping && " + "}
+                                                    {c.percent === 0 && c.freeShipping ? "Envío Gratis" : (c.freeShipping ? "Envío Gratis" : "")}
+                                                </div>
+                                                <p className="text-xs text-gray-500">
+                                                    Aplica a: <span className="font-bold text-gray-700">{c.appliesTo === 'all' || !c.productIds?.length ? 'Todo el catálogo' : `${c.productIds.length} producto(s)`}</span>
+                                                </p>
+
+                                                {c.appliesTo === 'selected' && assignedProducts.length > 0 && (
+                                                    <div className="mt-2 pt-2 border-t border-gray-50 space-y-1">
+                                                        <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400">Productos incluidos:</p>
+                                                        <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
+                                                            {assignedProducts.map(p => (
+                                                                <span key={p!.id} className="inline-flex items-center gap-1 text-[11px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium border border-blue-100">
+                                                                    {p!.nombre}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
                                         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-400"><Clock size={14} />{c.expiresAt ? <span>Expira en: <strong className="text-gray-600">{days}d {hours}h</strong></span> : <span className="text-emerald-600 font-medium">Vigencia indefinida</span>}</div>
                                     </div>
                                 )

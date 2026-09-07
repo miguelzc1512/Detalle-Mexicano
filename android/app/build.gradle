@@ -10,8 +10,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
 
         // ⬇️ Sube el versionCode/Name
-        versionCode 2006
-        versionName "3.311"
+        versionCode 3001
+        versionName "3.314"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

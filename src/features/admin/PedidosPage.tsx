@@ -49,6 +49,7 @@ type Pedido = {
     location?: { lat: number; lng: number };
   };
   buyerEmail?: string;
+  sender?: { name: string; phone: string };
   mensaje?: string;
   dedicatoria?: string;
   createdAt?: string | number | Date | FirestoreTimestamp;
@@ -548,6 +549,15 @@ export default function PedidosPage() {
                   <strong>Entrega:</strong> {formatDateTime(sel.deliveryDate, false)}
                   {sel.timeSlot ? ` • ${sel.timeSlot}` : ""}
                 </p>
+
+                {sel.sender && (
+                  <div className="bg-[#f0fdf4] p-3 rounded-lg border border-[#dcfce7] mt-3">
+                    <p className="font-bold text-[#166534] text-xs uppercase mb-1">Quien envía:</p>
+                    <p className="font-medium text-gray-800">{sel.sender.name || "—"}</p>
+                    {sel.sender.phone && <p className="text-xs text-gray-600 mt-0.5">Tel: {sel.sender.phone}</p>}
+                  </div>
+                )}
+
                 {(sel.mensaje || sel.dedicatoria) && (
                   <div className="mt-3 bg-[#fff9db] p-3 rounded-lg border border-[#fef3c7]">
                     <p className="font-bold text-[#181113] text-xs uppercase mb-1">Dedicatoria:</p>
